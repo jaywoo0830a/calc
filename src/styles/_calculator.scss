@@ -1,660 +1,386 @@
 @use 'variables' as *;
 
-// ============================================================
-// Block: calculator — Academic Paper
-// ============================================================
-
 .calculator {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  outline: none;
+  --calc-gap: clamp(0.35rem, 1.05vh, 0.75rem);
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
 
-  // ---- Display — like a paper readout ----------------------
-  &__display {
-    position: relative;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-xl;
-    padding: $sp-3 $sp-4;
-    margin-bottom: $sp-2;
-    text-align: right;
-    min-height: 4.5rem;
+  &__layout {
+    width: min(100%, 32rem);
+    margin: auto;
+    flex: 1 0 auto;
+    max-height: 48rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $sp-4;
+    padding: $sp-1 0;
+  }
+  &__main,
+  &__history {
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    box-shadow: $shadow-inset;
-    overflow: hidden;
+    gap: var(--calc-gap);
+  }
+  &__toolbar,
+  &__line,
+  &__footer,
+  &__modes,
+  &__registers {
+    display: flex;
+    align-items: center;
+    gap: $sp-1;
+  }
+  &__toolbar,
+  &__line {
+    flex-wrap: wrap;
+  }
+  &__toolbar,
+  &__footer {
+    justify-content: space-between;
+  }
+  &__spacer {
+    flex: 1;
+  }
+  &__layout {
+    button,
+    input,
+    select {
+      color: $c-ink-soft;
+      font-family: $ff;
+      font-size: $fs-step--1;
+      font-weight: $fw-semibold;
+      border: 1px solid $c-rule;
+      border-radius: $radius-md;
+      min-height: 2.2rem;
+      background: $c-page;
+      padding: $sp-1 $sp-3;
+      max-width: 100%;
+      touch-action: manipulation;
+      &:focus-visible {
+        outline: 2px solid $c-link;
+        outline-offset: 1px;
+      }
+    }
+    input {
+      min-width: 0;
+      flex: 1;
+      font-size: 1rem;
+      font-weight: $fw-normal;
+      color: $c-ink;
+    }
+    button {
+      transition:
+        background 120ms,
+        border-color 120ms,
+        transform 90ms;
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          border-color: $c-accent;
+          box-shadow: $shadow-xs;
+        }
+      }
+      &:active:not(:disabled) {
+        transform: scale(0.97);
+        box-shadow: $shadow-inset;
+      }
+      &:disabled {
+        opacity: 0.5;
+      }
+      &[aria-pressed='true']:not(.calculator__footer button),
+      &[type='submit'] {
+        background: $c-accent;
+        color: $c-page;
+        border-color: $c-accent;
+      }
+    }
+    small {
+      font-size: $fs-step--1;
+      color: $c-ink-soft;
+    }
+  }
+  &__modes {
+    flex: 1;
+    gap: 0;
+    button {
+      flex: 1;
+    }
+    button:first-child {
+      border-radius: $radius-md 0 0 $radius-md;
+    }
+    button:last-child {
+      border-radius: 0 $radius-md $radius-md 0;
+    }
+  }
+  &__display,
+  &__history,
+  &__panel {
+    border: 1px solid $c-rule;
+    border-radius: $radius-lg;
+    background: $c-page;
+    padding: $sp-3 $sp-4;
+    box-shadow: $shadow-xs;
     min-width: 0;
-    max-width: 100%;
-    flex-shrink: 0;
   }
-
+  &__display {
+    text-align: right;
+    box-shadow: $shadow-inset;
+    .calculator__line {
+      justify-content: flex-end;
+      font-size: $fs-step--1;
+      color: $c-equals;
+    }
+    button {
+      padding: 0 $sp-2;
+      min-height: 1.7rem;
+      background: $c-page-dark;
+    }
+    [role='alert'] {
+      color: $c-error;
+      font-size: $fs-step--1;
+    }
+  }
+  &__registers {
+    margin-right: auto;
+    flex-wrap: wrap;
+    button {
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+  }
   &__expression {
-    font-family: $ff;
-    font-size: $fs-step--1;
-    font-weight: $fw-light;
+    font-size: clamp(0.85rem, 1.6vw, 1.05rem);
     color: $c-ink-soft;
-    min-height: 1.2em;
+    line-height: 1.45;
+    max-height: 3em;
+    overflow: auto;
     overflow-wrap: anywhere;
-    word-break: break-all;
-    line-height: $lh-tight;
-    font-style: italic;
+    user-select: text;
   }
-
   &__result {
-    font-family: $ff;
-    font-size: $fs-step-3;
+    line-height: 1.22;
+    font-size: clamp(2rem, 5.5vw, 3rem);
     font-weight: $fw-bold;
     color: $c-ink;
-    line-height: $lh-tight;
     white-space: nowrap;
     overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
-      display: none;
+    user-select: text;
+  }
+  &__toolbar button[aria-label] {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+  &__panel {
+    display: grid;
+    gap: $sp-2;
+    font-size: $fs-step--1;
+    p {
+      margin-top: $sp-2;
+      line-height: 1.5;
+    }
+    summary {
+      font-weight: $fw-semibold;
+      color: $c-link;
     }
   }
-
-  // 임시 변수 T 표시 칩
-  &__display-temp {
-    position: absolute;
-    top: $sp-2;
-    left: $sp-3;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-accent;
-    background: $c-accent-light;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-sm;
-    padding: 0.0625rem $sp-2;
-    letter-spacing: $ls-wide;
+  &__prefixes {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+    button {
+      padding: 3px 0;
+      font-size: 1rem;
+    }
+    small {
+      display: block;
+      font-size: 0.65rem;
+    }
   }
-
-  // ---- Keypad area (wraps sci panel + basic grid) ---------
   &__keypad-area {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-    flex: 1;
-    min-height: 0;
+    display: grid;
+    flex: 1 0 auto;
+    gap: var(--calc-gap);
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  // ---- Keypad — grid of paper buttons ----------------------
   &__keypad {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: $sp-2;
-
-    &--sci {
-      flex-shrink: 0;
-      gap: $sp-1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(2.6rem, 1fr));
+    gap: var(--calc-gap);
+    .calculator__btn {
+      font-size: 1.25rem;
+      padding: 0 0.1rem;
+      min-width: 0;
+      border-radius: $radius-lg;
     }
-
-    &--eng {
-      flex-shrink: 0;
-      gap: $sp-1;
-    }
-
-    &--basic {
-      flex: 1;
-      min-height: 0;
-      align-content: center;
-      // 5줄 + 임시 변수 T 행 — 남는 높이를 균등 분배해 작은 화면에서도 잘리지 않게
-      grid-template-rows: repeat(6, 1fr);
-
-      .calculator__btn {
-        aspect-ratio: auto;   // 정사각 고정 해제 — 행 높이에 맞춤
-        min-height: 2.5rem;
-      }
-    }
-  }
-
-  &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    font-size: $fs-step-2;
-    font-weight: $fw-medium;
-    font-family: $ff;
-    user-select: none;
-    cursor: pointer;
-    transition: all $transition-fast;
-    position: relative;
-    overflow: hidden;
-    background: $c-page;
-    color: $c-ink;
-    aspect-ratio: 1;
-    min-height: 0;
-
-    // ink-press ripple
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle, $c-accent-light 0%, transparent 70%);
-      opacity: 0;
-      transition: opacity $transition-normal;
-    }
-
-    &:active::after {
-      opacity: $opacity-full;
-      transition: opacity $transition-instant;
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-page-dark;
-        box-shadow: $shadow-xs;
-      }
-    }
-
-    &:active {
-      background: $c-page-darker;
-      box-shadow: $shadow-inset;
-      transform: scale(0.96);
-    }
-
-    // -- number keys
-    &--num {
-      background: $c-page;
+    .calculator__btn--num {
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
       color: $c-ink;
-      font-size: $fs-step-3;
-      font-weight: $fw-semibold;
     }
-
-    // -- zero key
-    &--zero {
-      grid-column: span 2;
-      aspect-ratio: auto;
-      border-radius: $radius-lg;
+    .calculator__btn--op {
+      background: $c-accent;
+      color: $c-page;
+      font-size: 1.7rem;
+      border-color: $c-accent;
     }
-
-    // -- wide key (→T / T 임시 변수 행)
-    &--wide {
-      grid-column: span 2;
-      aspect-ratio: auto;
-      border-radius: $radius-lg;
+    .calculator__btn--eq {
+      background: $c-equals;
+      color: $c-page;
+      font-size: 1.7rem;
+      border-color: $c-equals;
     }
-
-    // -- function keys (C, ±, ⌫)
-    &--func {
+    .calculator__btn--func {
       background: $c-page-dark;
       color: $c-accent;
-      font-size: $fs-step-1;
-      font-weight: $fw-semibold;
-
-      @media (hover: hover) {
-        &:hover {
-          background: $c-page-darker;
-          color: $c-accent-hover;
-        }
-      }
+      font-size: 1.04rem;
     }
-
-    // -- operator keys (+, −, ×, ÷)
-    &--op {
-      background: $c-accent;
-      color: $c-ink-inverse;
-      font-size: $fs-step-3;
-      font-weight: $fw-bold;
-      border-color: $c-accent;
-
-      @media (hover: hover) {
-        &:hover {
-          background: $c-accent-hover;
-          border-color: $c-accent-hover;
-          box-shadow: $shadow-md;
-        }
-      }
-    }
-
-    // -- equals key
-    &--eq {
-      background: $c-equals;
-      color: $c-ink-inverse;
-      font-size: $fs-step-3;
-      font-weight: $fw-bold;
-      border-color: $c-equals;
-
-      @media (hover: hover) {
-        &:hover {
-          background: $c-equals-hover;
-          border-color: $c-equals-hover;
-          box-shadow: $shadow-md;
-        }
-      }
+    .calculator__btn--sci {
+      background: $c-page-dark;
+      color: $c-link;
+      font-size: 1rem;
     }
   }
-
-  // -- Scientific mode: compact buttons ---------------------
-  &--sci {
-    .calculator__keypad {
-      gap: $sp-1;
-
-      &--basic {
-        align-content: start;
-        // Remove aspect-ratio, use grid rows to distribute space
-        grid-template-rows: repeat(5, 1fr);
-      }
-    }
-
-    .calculator__btn {
-      aspect-ratio: auto;
-      min-height: 2.5rem;
-
-      &--num {
-        font-size: $fs-step-2;
-      }
-
-      &--func {
-        font-size: $fs-step-0;
-      }
-
-      &--op {
-        font-size: $fs-step-2;
-      }
-
-      &--eq {
-        font-size: $fs-step-2;
-      }
-
-      &--sci {
-        background: $c-page-dark;
-        color: $c-link;
-        font-size: $fs-step--1;
-        font-weight: $fw-medium;
-        min-height: 2rem;
-
-        @media (hover: hover) {
-          &:hover {
-            background: $c-page-darker;
-            color: darken($c-link, 10%);
-          }
-        }
-      }
-
-      &--sci--active {
-        background: $c-accent;
-        color: $c-ink-inverse;
-        font-weight: $fw-bold;
-      }
-
-      &--sciToggle {
-        background: $c-page-dark;
-        color: $c-accent;
-        font-size: $fs-step-0;
-        font-weight: $fw-bold;
-        min-height: 2rem;
-
-        @media (hover: hover) {
-          &:hover {
-            background: $c-page-darker;
-            color: $c-accent-hover;
-          }
-        }
-      }
-    }
-  }
-
-  // ---- Toolbar (Sci / Hist toggles) -----------------------
-  &__toolbar {
-    display: flex;
-    gap: $sp-1;
-    margin-bottom: $sp-2;
-    flex-shrink: 0;
-  }
-
-  &__sci-toggle {
-    flex: 1;
-    padding: $sp-1 $sp-2;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-ink-soft;
-    background: $c-page;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        color: $c-ink;
-        background: $c-page-dark;
-      }
-    }
-
-    &--active {
-      color: $c-ink-inverse;
-      background: $c-accent;
-      border-color: $c-accent;
-    }
-  }
-
-  // ---- 모드 스위치 (일반 / 공학용) -------------------------
-  &__mode-switch {
-    display: flex;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    overflow: hidden;
-  }
-
-  &__mode-btn {
-    flex: 1;
-    padding: $sp-1 $sp-2;
-    border: none;
-    background: $c-page;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-page-dark; color: $c-ink; }
-    }
-
-    &--active {
-      background: $c-accent;
-      color: $c-ink-inverse;
-    }
-  }
-
-  // ---- DEG/RAD + 정밀도 + SI 접두사 ----------------------
-  &__deg,
-  &__prec,
-  &__si {
-    flex-shrink: 0;
-    padding: $sp-1 $sp-2;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-ink-soft;
-    background: $c-page;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-page-dark; color: $c-ink; }
-    }
-  }
-
-  &__deg--rad { color: $c-accent; }
-
-  // 정밀도 버튼 + 드롭다운 메뉴의 위치 기준이 되는 래퍼
-  &__prec-wrap {
-    position: relative;
-  }
-
-  &__prec-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-  }
-
-  &__prec-menu {
-    position: absolute;
-    top: calc(100% + $sp-1);
-    right: 0;
-    z-index: 50;
-    display: flex;
-    flex-direction: column;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    box-shadow: $shadow-lg;
-    overflow: hidden;
-  }
-
-  &__prec-opt {
-    border: none;
-    background: none;
-    padding: $sp-1 $sp-3;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    color: $c-ink-soft;
-    cursor: pointer;
-    text-align: left;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-accent-light; color: $c-accent; }
-    }
-
-    &--active { color: $c-accent; font-weight: $fw-bold; }
-  }
-
-  // ---- SI 접두사 팔레트 (y..Y 전체 16개 + 자동 변환) --------
-  // 위치는 JS에서 viewport-fixed + 가운데 정렬 — 엣지에서 잘리지 않게
-  &__si-wrap {
-    position: relative;
-  }
-
-  &__si-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-  }
-
-  &__si-menu {
-    z-index: 50;
-    width: 22rem;
-    max-width: calc(100vw - 1rem);
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    box-shadow: $shadow-lg;
-    padding: $sp-2;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  &__si-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: $sp-1;
-  }
-
-  &__si-opt {
-    width: 100%;
-    height: 2.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-sm;
-    background: $c-page;
-    color: $c-accent;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-accent;
-        color: $c-ink-inverse;
-      }
-    }
-  }
-
-  &__si-auto {
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-sm;
-    padding: $sp-1 $sp-2;
-    background: $c-page-dark;
-    color: $c-accent;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-accent;
-        color: $c-ink-inverse;
-      }
-    }
-  }
-
-  // ---- Footer ----------------------------------------------
   &__footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: $sp-2;
-    padding: $sp-1 0;
-    flex-shrink: 0;
-  }
-
-  &__info {
-    font-size: $fs-step--2;
-    color: $c-ink-faint;
-    font-style: italic;
-  }
-
-  &__mute {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    font-style: italic;
-    padding: $sp-1 $sp-3;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    color: $c-ink-soft;
-    background: $c-page;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        color: $c-ink;
-        background: $c-page-dark;
-      }
+    button {
+      border: none;
+      background: transparent;
+      white-space: nowrap;
+      padding: 0 $sp-1;
     }
-
-    &--muted {
-      color: $c-error;
-      background: $c-error-light;
-      border-color: $c-error;
-
-      @media (hover: hover) {
-        &:hover {
-          color: $c-error;
-          background: $c-error-soft;
-        }
-      }
+    small {
+      font-size: 0.75rem;
     }
   }
-}
-
-// ============================================================
-// 좁은 화면 (≤768px): 탭은 내용 크기 유지 → 넘치면 가로 스크롤
-// (내비 규칙은 layout.scss의 .app-nav에서 공통 관리)
-// ============================================================
-
-// ============================================================
-// Responsive — Tablet (≥ 480px): moderate scaling
-// ============================================================
-@media (min-width: $bp-sm) {
-  .calculator {
-    // 페이지 셸·내비는 layout.scss가 통일 — 계산기 콘텐츠만 컴팩트 폭 유지
-    > :not(.app-nav) {
-      width: 100%;
-      max-width: 32rem;
-      margin-left: auto;
+  &__history {
+    min-height: 0;
+    h2 {
+      font-size: $fs-step-1;
       margin-right: auto;
     }
-
-    // ---- Display — slightly taller -------------------------
+    button {
+      min-height: 1.9rem;
+    }
+    input {
+      flex: none;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+  }
+  &__entries {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    overflow: auto;
+    button {
+      border: 0;
+      border-radius: 0;
+      border-top: 1px solid $c-rule;
+      padding: $sp-3 $sp-1;
+      text-align: right;
+      flex-shrink: 0;
+      overflow-wrap: anywhere;
+      &:hover {
+        background: $c-page-dark;
+      }
+      strong {
+        display: block;
+        color: $c-ink;
+        font-size: $fs-step-1;
+        margin-top: $sp-1;
+      }
+      span {
+        font-weight: $fw-normal;
+      }
+    }
+  }
+  &__empty {
+    background: $c-accent-light;
+    padding: $sp-4;
+    margin-top: $sp-2;
+    border-radius: $radius-md;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    strong {
+      color: $c-accent;
+    }
+    p {
+      margin-top: $sp-3;
+    }
+  }
+  @media (min-width: 60rem) {
+    &__layout.with-history {
+      width: min(100%, 54rem);
+      grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+    &--sci .calculator__layout.with-history {
+      width: min(100%, 74rem);
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
+    }
+  }
+  @media (max-width: 59.999rem) {
+    &__layout.with-history {
+      grid-template-rows: auto minmax(18rem, 1fr);
+      max-height: none;
+    }
+    &__history {
+      grid-row: 1;
+      max-height: 22rem;
+      height: 40vh;
+      min-height: 14rem;
+    }
+  }
+  @media (min-width: 46rem) {
+    &--sci .calculator__layout {
+      width: min(100%, 52rem);
+    }
+    &--sci .calculator__keypad-area {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 45.999rem) {
+    &--sci .calculator__keypad-area {
+      grid-template-rows: auto 1fr;
+    }
+    &--sci .calculator__keypad {
+      gap: 4px;
+      grid-template-rows: repeat(6, minmax(2.25rem, 1fr));
+    }
+    &--sci .calculator__keypad--eng {
+      grid-template-rows: repeat(6, minmax(2rem, 1fr));
+    }
+    &--sci .calculator__btn--sci {
+      font-size: 0.9rem;
+    }
     &__display {
-      padding: $sp-4 $sp-5;
-      min-height: 5rem;
-      margin-bottom: $sp-3;
+      padding: $sp-2 $sp-3;
     }
-
-    &__expression {
-      font-size: $fs-step-0;
+    &__toolbar button,
+    &__toolbar select {
+      padding: $sp-1 0.48rem;
     }
-
+  }
+  @media (max-height: 740px) {
+    &__layout {
+      --calc-gap: 0.3rem;
+    }
+    &__display {
+      padding: $sp-2 $sp-3;
+    }
     &__result {
-      font-size: $fs-step-4;
-    }
-
-    // ---- Keypad — moderate spacing --------------------------
-    &__keypad {
-      gap: $sp-2;
-
-      &--sci {
-        gap: $sp-2;
-      }
-    }
-
-    &__btn {
-      font-size: $fs-step-2;
-      border-radius: $radius-lg;
-
-      &--num { font-size: $fs-step-3; }
-      &--func { font-size: $fs-step-1; }
-      &--op { font-size: $fs-step-3; }
-      &--eq { font-size: $fs-step-3; }
-      &--zero { border-radius: $radius-xl; }
-    }
-
-    // ---- Scientific mode -----------------------------------
-    &--sci {
-      .calculator__btn {
-        min-height: 2.75rem;
-        &--num { font-size: $fs-step-2; }
-        &--func { font-size: $fs-step-1; }
-        &--op { font-size: $fs-step-2; }
-        &--eq { font-size: $fs-step-2; }
-        &--sci {
-          font-size: $fs-step-0;
-          min-height: 2.25rem;
-        }
-      }
-    }
-
-    // ---- Toolbar -------------------------------------------
-    &__toolbar { gap: $sp-2; margin-bottom: $sp-3; }
-    &__sci-toggle { font-size: $fs-step--1; padding: $sp-2 $sp-3; }
-
-    // ---- Footer --------------------------------------------
-    &__footer { margin-top: $sp-3; }
-    &__info { font-size: $fs-step--2; }
-    &__mute { font-size: $fs-step--2; padding: $sp-2 $sp-4; }
-
-    // SCI: no scrolling needed on tablet
-    &--sci { overflow-y: visible; }
-  }
-}
-
-// ============================================================
-// Responsive — Desktop (≥ 1024px): keep compact, center content
-// ============================================================
-@media (min-width: $bp-lg) {
-  .calculator {
-    > :not(.app-nav) {
-      max-width: 28rem;
+      font-size: 2rem;
     }
   }
 }
 
-// ── Short screen: allow scrolling ───────────────────────────
-@media (max-height: 700px) {
-  .calculator {
-    overflow-y: auto;   // 매우 낮은 화면에서는 스크롤 폴백
+.calculator__footer {
+  padding-left: 1.75rem;
+}
+@media (max-width: 23rem) {
+  .calculator__footer {
+    flex-wrap: wrap;
+  }
+  .calculator__toolbar button,
+  .calculator__toolbar select {
+    padding-inline: 0.35rem;
   }
 }
