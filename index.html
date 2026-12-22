@@ -43,16 +43,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <!-- Register service worker for PWA offline support -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(
-            (reg) => console.log('SW registered:', reg.scope),
-            (err) => console.warn('SW registration failed:', err)
-          );
-        });
-      }
-    </script>
   </body>
 </html>
