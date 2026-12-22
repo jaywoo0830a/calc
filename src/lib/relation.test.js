@@ -187,13 +187,13 @@ test('analyzePoint: 기본 레이블은 A/B', () => {
 test('analyzePoint: 사용자 이름 v/t가 문장에 반영된다', () => {
   const r = analyzePoint({ a: 10, b: 20, slope: 4 }, { varA: 'v', varB: 't' });
   assert.match(r.sentence, /t increases as v grows/);
-  assert.match(r.sentence, /a 1% rise in v moves t by 200%/);
+  assert.match(r.sentence, /multiplying v by 1.01 gives an estimated relative change of 2% in t/);
   assert.doesNotMatch(r.sentence, /\bA\b|\bB\b/);
 });
 
 test('analyzePoint: 반비례 문장에 이름 반영', () => {
   const r = analyzePoint({ a: 2, b: 4, slope: -2 }, { varA: 'v', varB: 't' });
-  assert.match(r.sentence, /t is inversely proportional to v/);
+  assert.match(r.sentence, /multiplying v by 1.01 gives an estimated relative change of -1% in t/);
 });
 
 test('analyzePoint: 정지점·영점 문장에 이름 반영', () => {
@@ -236,7 +236,7 @@ test('analyzePoint: 자연어 이름이 문장에 반영된다', () => {
     { varA: 'v', varB: 't', nameA: 'Constant Car Speed', nameB: 'Total Duration' }
   );
   assert.match(r.sentence, /Total Duration \(t\) decreases as Constant Car Speed \(v\) grows/);
-  assert.match(r.sentence, /Total Duration \(t\) is inversely proportional to Constant Car Speed \(v\)/);
+  assert.match(r.sentence, /multiplying Constant Car Speed \(v\).*?-1% in Total Duration \(t\)/);
 });
 
 test('analyzePoint: 탄력성 % 문장에도 자연어 이름이 반영된다', () => {
@@ -244,7 +244,7 @@ test('analyzePoint: 탄력성 % 문장에도 자연어 이름이 반영된다', 
     { a: 10, b: 20, slope: 4 },
     { varA: 'v', varB: 't', nameA: 'Speed', nameB: 'Time' }
   );
-  assert.match(r.sentence, /a 1% rise in Speed \(v\) moves Time \(t\) by 200%/);
+  assert.match(r.sentence, /multiplying Speed \(v\).*?of 2% in Time \(t\)/);
 });
 
 test('analyzePoint: 한쪽만 이름이 있어도 정상 동작', () => {

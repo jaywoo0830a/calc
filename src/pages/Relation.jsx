@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { Link, useOutlet } from 'react-router-dom';
 import AppLayout from '../components/AppLayout.jsx';
-import { parse } from 'mathjs';
+import { createModel, bindModel, compensate } from '../lib/relationModel.js';
 import { analyzePoint, analyzeRange, validateVarName } from '../lib/relation.js';
 import {
   parseUnitExpr,
@@ -36,7 +37,7 @@ function CurveChart({ f, a, b, aCur, color }) {
     for (let i = 0; i <= n; i++) {
       const x = a + ((b - a) * i) / n;
       const y = f(x);
-      if (!Number.isFinite(y)) continue;
+      if (!Number.isFinite(y)) { out.push(null); continue; }
       out.push([x, y]);
       if (y < min) min = y;
       if (y > max) max = y;
@@ -47,7 +48,7 @@ function CurveChart({ f, a, b, aCur, color }) {
   }, [f, a, b]);
   const px = (x) => PX + ((x - a) / (b - a)) * (W - 2 * PX);
   const py = (y) => PY + (1 - (y - pts.min) / (pts.max - pts.min)) * (H - 2 * PY);
-  const poly = pts.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ');
+  const poly = pts.pts.map((pt, i) => pt ? `${pts.pts[i-1] ? 'L' : 'M'}${px(pt[0]).toFixed(1)},${py(pt[1]).toFixed(1)}` : '').join(' ');
   const cy = Number.isFinite(f(aCur)) ? py(f(aCur)) : null;
   return (
     <svg className="relation__chart" viewBox={`0 0 ${W} ${H}`} role="img">
@@ -59,7 +60,8 @@ function CurveChart({ f, a, b, aCur, color }) {
 }
 
 export default function Relation() {
-  const [expr, setExpr] = useState('A^2');
+  const tutorial = useOutlet();
+  const [expr, setExpr] = useState('');
   const [varA, setVarA] = useState('A');
   const [varB, setVarB] = useState('B');
   const [nameA, setNameA] = useState('');
@@ -81,51 +83,51 @@ export default function Relation() {
     return null;
   }, [varA, varB]);
 
-  // B(A) 및 수치 도함수
-  const compiled = useMemo(() => {
-    try {
-      const node = parse(expr);
-      const f = (x) => {
-        try { return node.evaluate({ [varA]: x }); } catch { return NaN; }
-      };
-      const h1 = (x) => 1e-5 * Math.max(1, Math.abs(x));
-      const fp = (x) => {
-        const h = h1(x);
-        return (f(x + h) - f(x - h)) / (2 * h);
-      };
-      const fpp = (x) => {
-        const h = 1e-3 * Math.max(1, Math.abs(x));
-        return (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
-      };
-      return { f, fp, fpp, error: null };
-    } catch (e) {
-      return { f: () => NaN, fp: () => NaN, fpp: () => NaN, error: e.message };
-    }
-  }, [expr, varA]);
+  const [values, setValues] = useState({});
+  const [change, setChange] = useState('10');
+  const model = useMemo(() => {
+    if (nameError || !expr.trim()) return {};
+    try { return createModel(expr, varA, varB); }
+    catch (e) { return { error: e.message }; }
+  }, [expr, varA, varB, nameError]);
+  const compiled = useMemo(() => model.code ? bindModel(model, values) : null, [model, values]);
+  const validDomain = Number.isFinite(hi - lo) && hi > lo;
+  const percent = change === '' ? NaN : Number(change);
+  const scenario = compiled && validDomain && compiled.scenario(cur, percent);
 
   const point = useMemo(() => {
+    if (!compiled || !validDomain) return null;
     const { f, fp, fpp } = compiled;
     const b = f(cur);
     const slope = fp(cur);
     const curvature = fpp(cur);
     if (!Number.isFinite(b) || !Number.isFinite(slope) || !Number.isFinite(curvature)) return null;
     return analyzePoint({ a: cur, b, slope, curvature }, { varA, varB, nameA, nameB });
-  }, [compiled, cur, varA, varB, nameA, nameB]);
+  }, [compiled, validDomain, cur, varA, varB, nameA, nameB]);
 
   const range = useMemo(() => {
     try {
+      if (!compiled || !validDomain) return null;
+      // Do not label a sampled gap in the real domain as a flat interval.
+      for (let i = 0; i <= 300; i++) {
+        if (!Number.isFinite(compiled.f(lo + (hi-lo)*i/300))) return null;
+      }
       return analyzeRange(compiled.f, compiled.fp, compiled.fpp, lo, hi, 300);
     } catch {
       return null;
     }
-  }, [compiled, lo, hi]);
+  }, [compiled, validDomain, lo, hi]);
 
   // dB/dA의 단위 [b/a]
   const unitInfo = useMemo(() => {
     try {
-      const dimA = unitA.trim() ? parseUnitExpr(unitA).dim : {};
-      const dimB = unitB.trim() ? parseUnitExpr(unitB).dim : {};
-      const q = quotientDim(dimB, dimA);
+      const a = unitA.trim() ? parseUnitExpr(unitA) : { dim: {}, factor: 1 };
+      const b = unitB.trim() ? parseUnitExpr(unitB) : { dim: {}, factor: 1 };
+      if (a.factor !== b.factor) {
+        // The slope is calculated in the original units, without SI conversion.
+        return { base: (unitB || '1') + ' / (' + (unitA || '1') + ')' };
+      }
+      const q = quotientDim(b.dim, a.dim);
       const base = formatDim(q);
       const { terms, remainder } = substituteDim(q, activeAliases(aliases));
       const alias = terms.length ? formatSubstitution(terms, remainder) : '';
@@ -135,6 +137,9 @@ export default function Relation() {
     }
   }, [unitA, unitB, aliases]);
 
+  // The parent route keeps the current analysis while its tutorial is open.
+  if (tutorial) return tutorial;
+
   const SIGN_ICON = { positive: '↗', negative: '↘', zero: '→' };
 
   return (
@@ -143,16 +148,18 @@ export default function Relation() {
       <div className="relation__head">
         <h1 className="relation__title">🔗 Relation Analyzer</h1>
         <p className="relation__subtitle">
-          See how B responds to A — sign, dimensionless elasticity, curvature, and the unit of dB/dA.
+          Explore how changing one input affects the result while the others stay fixed.
         </p>
+        <Link className="relation__help" to="/relation/tutorial">Open tutorial →</Link>
       </div>
 
       <div className="relation__panel">
         <div className="relation__form">
           <label className="relation__field">
             <span>{varB}({varA}) =</span>
-            <input className="relation__input" type="text" spellCheck={false} value={expr} onChange={(e) => setExpr(e.target.value)} />
+            <input className="relation__input" type="text" spellCheck={false} placeholder="Enter the right-hand side" value={expr} onChange={(e) => setExpr(e.target.value)} />
           </label>
+          <small>Choose the input to vary on the left. Other symbols become fixed inputs. Use * for multiplication.</small>
           <label className="relation__field">
             <span>Variables</span>
             <span className="relation__domain">
@@ -161,40 +168,54 @@ export default function Relation() {
               <input className="relation__unit" type="text" value={varB} onChange={(e) => setVarB(e.target.value)} title="Output variable" />
             </span>
             <span className="relation__domain">
-              <input className="relation__unit" type="text" placeholder="name (e.g. Constant Car Speed)" value={nameA} onChange={(e) => setNameA(e.target.value)} title="Natural-language name for the input variable" />
+              <input className="relation__unit" type="text" placeholder="Input name (optional)" value={nameA} onChange={(e) => setNameA(e.target.value)} title="Natural-language name for the input variable" />
               <em>→</em>
-              <input className="relation__unit" type="text" placeholder="name (e.g. Total Duration)" value={nameB} onChange={(e) => setNameB(e.target.value)} title="Natural-language name for the output variable" />
+              <input className="relation__unit" type="text" placeholder="Output name (optional)" value={nameB} onChange={(e) => setNameB(e.target.value)} title="Natural-language name for the output variable" />
             </span>
           </label>
           <label className="relation__field">
             <span>Domain</span>
             <span className="relation__domain">
-              <input className="relation__num" type="number" value={aMin} onChange={(e) => setAMin(parseFloat(e.target.value))} />
+              <input className="relation__num" type="number" value={Number.isFinite(aMin) ? aMin : ''} onChange={(e) => setAMin(parseFloat(e.target.value))} />
               <em>…</em>
-              <input className="relation__num" type="number" value={aMax} onChange={(e) => setAMax(parseFloat(e.target.value))} />
+              <input className="relation__num" type="number" value={Number.isFinite(aMax) ? aMax : ''} onChange={(e) => setAMax(parseFloat(e.target.value))} />
             </span>
           </label>
           <label className="relation__field">
             <span>Units</span>
             <span className="relation__domain">
-              <input className="relation__unit" type="text" placeholder={`[${varA}] e.g. m`} value={unitA} onChange={(e) => setUnitA(e.target.value)} />
+              <input className="relation__unit" type="text" placeholder={`${varA} unit (optional)`} value={unitA} onChange={(e) => setUnitA(e.target.value)} />
               <em>→</em>
-              <input className="relation__unit" type="text" placeholder={`[${varB}] e.g. m/s`} value={unitB} onChange={(e) => setUnitB(e.target.value)} />
+              <input className="relation__unit" type="text" placeholder={`${varB} unit (optional)`} value={unitB} onChange={(e) => setUnitB(e.target.value)} />
             </span>
           </label>
         </div>
+        {model.variables?.length > 1 && <>
+          <p className="relation__section">Fixed inputs · default 1</p>
+          <div className="relation__grid">
+            {model.variables.slice(1).map(({name}) => (
+              <label className="relation__field" key={name}>{name}
+                <input type="number" step="any" className="relation__num"
+                  value={Object.hasOwn(values,name) ? values[name] : 1}
+                  onChange={e => setValues({...values, [name]: e.target.value})} />
+              </label>
+            ))}
+          </div>
+        </>}
+        {!validDomain && <p className="relation__error">Enter two distinct domain endpoints.</p>}
         {nameError && <p className="relation__error">{nameError}</p>}
-        {compiled.error && <p className="relation__error">Expression error — {compiled.error}</p>}
+        {model.error && <p className="relation__error">Expression error — {model.error}</p>}
         {unitInfo.error && <p className="relation__error">Unit error — {unitInfo.error}</p>}
-        {!compiled.error && !nameError && !point && <p className="relation__error">No result — check that the expression uses “{varA}” and the domain is valid.</p>}
+        {scenario && !point && <p className="relation__error">No result — check that the expression uses “{varA}” and the domain is valid.</p>}
       </div>
 
-      {point && (
+      {scenario && (
         <div className="relation__panel">
           <div className="relation__slider-row">
-            <span className="relation__slider-label">{varA} = {fmt(cur)}</span>
+            <span className="relation__slider-label">{varA} = {fmt(cur)} {unitA}</span>
             <input
               className="relation__slider"
+              aria-label={varA}
               type="range"
               min={lo}
               max={hi}
@@ -204,10 +225,12 @@ export default function Relation() {
             />
           </div>
 
+          {point && <>
           <div className="relation__grid">
             <div className="relation__card">
               <span className="relation__card-label">{varB}({varA})</span>
               <span className="relation__card-value">{fmt(compiled.f(cur))}</span>
+              {unitB && <span className="relation__card-unit">{unitB}</span>}
             </div>
             <div className="relation__card">
               <span className="relation__card-label">d{varB}/d{varA} {SIGN_ICON[point.sign]}</span>
@@ -221,7 +244,7 @@ export default function Relation() {
             <div className="relation__card">
               <span className="relation__card-label">Elasticity ε</span>
               <span className="relation__card-value">{point.elasticity == null ? '—' : fmt(point.elasticity)}</span>
-              <span className="relation__card-unit">{point.elasticityClass ?? 'undefined (B = 0)'}</span>
+              <span className="relation__card-unit">{point.elasticityClass?.includes('proportional') ? 'locally near ±1' : point.elasticityClass ?? 'undefined'}</span>
             </div>
             <div className="relation__card">
               <span className="relation__card-label">Curvature</span>
@@ -231,8 +254,11 @@ export default function Relation() {
           </div>
 
           <p className="relation__sentence">{point.sentence}</p>
+          </>}
         </div>
       )}
+
+      {scenario && <Scenario data={scenario} output={varB} change={change} setChange={setChange} />}
 
       {range && (
         <div className="relation__panel">
@@ -248,11 +274,11 @@ export default function Relation() {
             <div className="relation__landmarks">
               {range.critical.slice(0, 12).map((c, i) => (
                 <span key={'c' + i} className="relation__chip">
-                  {c.kind === 'min' ? '▼ min' : c.kind === 'max' ? '▲ max' : '— flat'} at A = {fmt(c.x)}
+                  {c.kind === 'min' ? '▼ min' : c.kind === 'max' ? '▲ max' : '— flat'} at {varA} = {fmt(c.x)}
                 </span>
               ))}
               {range.inflections.slice(0, 12).map((x, i) => (
-                <span key={'i' + i} className="relation__chip">∿ inflection at A = {fmt(x)}</span>
+                <span key={'i' + i} className="relation__chip">∿ inflection at {varA} = {fmt(x)}</span>
               ))}
               {range.critical.length > 12 && <span className="relation__chip">…{range.critical.length - 12} more</span>}
             </div>
@@ -260,7 +286,7 @@ export default function Relation() {
         </div>
       )}
 
-      <div className="relation__panel">
+      {scenario && <div className="relation__panel">
         <div className="relation__charts">
           <div className="relation__chart-cell">
             <p className="relation__section">{varB}({varA})</p>
@@ -271,7 +297,70 @@ export default function Relation() {
             <CurveChart f={compiled.fp} a={lo} b={hi} aCur={cur} color="#3d5a80" />
           </div>
         </div>
-      </div>
+      </div>}
     </AppLayout>
+  );
+}
+
+function Scenario({ data, output, change, setChange }) {
+  const { rows, base, next, actual, estimate } = data;
+  const [axis, ...others] = rows;
+  const factor = change === '' ? NaN : 1 + Number(change)/100;
+  const powerLaw = rows.every(row => Number.isFinite(row.power)) && rows.some(row => row.power);
+  const relative = value => {
+    const pct = (value - base) / base * 100;
+    return base && Number.isFinite(pct) ? (pct > 0 ? '+' : '') + fmt(pct) + '%' : '—';
+  };
+  return (
+    <section className="relation__panel">
+      <h2 className="relation__section">What if · {axis.name} = {fmt(axis.value)} → {fmt(next)}</h2>
+      <div className="relation__chips">
+        {[-90, -50, -10, 1, 5, 10, 100, 200, 900].map(n => (
+          <button key={n} aria-pressed={change !== '' && +change === n} onClick={() => setChange(String(n))}>
+            {n >= 100 ? '×' + (1 + n/100) : (n > 0 ? '+' : '') + n + '%'}
+          </button>
+        ))}
+        <label className="relation__domain">
+          Δ {axis.name} <input className="relation__num" type="number" step="any" value={change}
+            onChange={e => setChange(e.target.value)} /> %
+        </label>
+      </div>
+      <div className="relation__grid" aria-live="polite">
+        {[[output + ' · actual', actual], ['Linear estimate', estimate]].map(([label,value]) => (
+          <div className="relation__card" key={label}>
+            <span className="relation__card-label">{label}</span>
+            <strong className="relation__card-value">{fmt(value)}</strong>
+            <span className="relation__card-unit">{relative(value)} vs. {fmt(base)}</span>
+            <span className="relation__card-unit">Δ{output} = {fmt(value - base)}</span>
+          </div>
+        ))}
+      </div>
+      {axis.value === 0 && <p>Scaling zero leaves it unchanged. Move the slider to compare changes.</p>}
+      {!Number.isFinite(actual) && <p className="relation__error">No real, finite result at this input.</p>}
+      <h2 className="relation__section">Sensitivity · one input at a time</h2>
+      <div className="relation__scroll">
+        <table>
+          <thead><tr><th>Input</th><th>Value</th><th>Partial ∂{output}/∂x</th><th>Local ε</th><th>Δ{output} if doubled</th><th>{output} ratio if doubled</th></tr></thead>
+          <tbody>{rows.map(row => (
+            <tr key={row.name}><th>{row.name}</th><td>{fmt(row.value)}</td>
+              <td>{fmt(row.rate)}</td><td>{fmt(row.elasticity)}</td><td>{fmt(row.doubled - base)}</td><td>{fmt(row.ratio)}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      {powerLaw && Number.isFinite(base) && base !== 0 && <>
+        <h2 className="relation__section">Scaling law · positive inputs</h2>
+        <div className="relation__sentence">
+          {output} ∝ {rows.filter(row => row.power).map(row => (
+            <span key={row.name}> {row.name}{row.power !== 1 && <sup>{fmt(row.power)}</sup>} </span>
+          ))}
+        </div>
+        {axis.power !== 0 && others.map(row => {
+          const target = compensate(axis, row, factor);
+          return Number.isFinite(target) && target > 0 && factor !== 1 && Number.isFinite(actual)
+            ? <div key={row.name}>To keep {output} at {fmt(base)} when {axis.name} → {fmt(next)}, set {row.name} → <strong>{fmt(target)}</strong> (other inputs fixed).</div>
+            : null;
+        })}
+      </>}
+    </section>
   );
 }

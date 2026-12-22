@@ -25,14 +25,14 @@ export function variableLabel(sym, name) {
 export function analyzePoint({ a, b, slope, curvature = 0 }, labels = {}) {
   const labelA = variableLabel(labels.varA || 'A', labels.nameA);
   const labelB = variableLabel(labels.varB || 'B', labels.nameB);
-  const sign = slope > TOL ? 'positive' : slope < -TOL ? 'negative' : 'zero';
+  const sign = slope > 0 ? 'positive' : slope < 0 ? 'negative' : 'zero';
   const curvatureClass = curvature > TOL ? 'convex' : curvature < -TOL ? 'concave' : 'linear';
 
   let elasticity = null;
   let elasticityClass = null;
-  if (Math.abs(b) > TOL) {
+  if (b !== 0) {
     elasticity = (slope * a) / b;
-    if (Math.abs(slope) <= TOL) elasticityClass = 'zero';
+    if (Math.abs(elasticity) <= TOL) elasticityClass = 'zero';
     else if (Math.abs(elasticity - 1) < 1e-2) elasticityClass = 'proportional';
     else if (Math.abs(elasticity + 1) < 1e-2) elasticityClass = 'inverse-proportional';
     else if (Math.abs(elasticity) > 1 + 1e-2) elasticityClass = 'elastic';
@@ -57,34 +57,14 @@ function buildSentence({ sign, elasticity, elasticityClass, curvatureClass, labe
   if (elasticity == null) {
     parts.push(`${labelB} passes through zero here — elasticity is undefined.`);
   } else {
-    const pct = formatValue(Math.abs(elasticity) * 100);
-    switch (elasticityClass) {
-      case 'proportional':
-        parts.push(`ε = 1 — ${labelB} is proportional to ${labelA} (a 1% rise in ${labelA} lifts ${labelB} by 1%).`);
-        break;
-      case 'inverse-proportional':
-        parts.push(`ε = −1 — ${labelB} is inversely proportional to ${labelA}.`);
-        break;
-      case 'elastic':
-        parts.push(`ε = ${formatValue(elasticity)} — elastic: a 1% rise in ${labelA} moves ${labelB} by ${pct}%.`);
-        break;
-      case 'inelastic':
-        parts.push(`ε = ${formatValue(elasticity)} — inelastic: a 1% rise in ${labelA} moves ${labelB} by only ${pct}%.`);
-        break;
-      case 'unitary':
-        parts.push(`ε = ${formatValue(elasticity)} — about a 1:1 response.`);
-        break;
-      case 'zero':
-        parts.push(`ε ≈ 0 — ${labelB} barely responds to ${labelA}.`);
-        break;
-      default:
-        parts.push(`ε = ${formatValue(elasticity)}.`);
-    }
+    const kind = elasticityClass.includes('proportional')
+      ? 'near a proportional response in magnitude' : elasticityClass;
+    parts.push(`The response is locally ${kind} — multiplying ${labelA} by 1.01 gives an estimated relative change of ${formatValue(elasticity)}% in ${labelB}.`);
   }
 
-  if (curvatureClass === 'convex') parts.push('The change is accelerating.');
-  else if (curvatureClass === 'concave') parts.push('Diminishing returns — the effect saturates.');
-  else if (sign !== 'zero') parts.push('The relation is linear around this point.');
+  if (curvatureClass === 'convex') parts.push('The slope is increasing (accelerating growth or slowing decline).');
+  else if (curvatureClass === 'concave') parts.push(sign === 'positive' ? 'Gains diminish locally.' : 'The slope is decreasing.');
+  else if (sign !== 'zero') parts.push('The second derivative is near zero here.');
 
   return parts.join(' ');
 }

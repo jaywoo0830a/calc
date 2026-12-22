@@ -300,3 +300,100 @@
     align-items: flex-start;
   }
 }
+
+.relation {
+  &__chips button {
+    background: $c-page-dark;
+    border: 1px solid $c-rule;
+    border-radius: $radius-md;
+    padding: $sp-2 $sp-3;
+    color: $c-ink;
+    font: inherit;
+    font-size: $fs-step--1;
+    cursor: pointer;
+    &:hover, &[aria-pressed='true'] {
+      border-color: $c-accent;
+      color: $c-accent;
+      background: $c-page;
+    }
+  }
+  &__chips .relation__num { max-width: 7rem; }
+  &__scroll {
+    overflow-x: auto;
+    table {
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      border-collapse: collapse;
+      font-size: $fs-step--1;
+    }
+    td, th {
+      padding: $sp-2;
+      text-align: right;
+      color: $c-ink;
+      border-bottom: 1px solid $c-rule;
+      white-space: nowrap;
+    }
+    th:first-child { text-align: left; }
+    thead th { color: $c-ink-soft; }
+  }
+}
+
+.relation {
+  &__help {
+    display: inline-block;
+    padding: $sp-2 0;
+    font-weight: $fw-semibold;
+    color: $c-accent;
+    text-underline-offset: 0.2em;
+  }
+
+  &__tutorial {
+    width: min(100%, 46rem);
+    margin: 0 auto;
+    padding-bottom: $sp-5;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $sp-4;
+    color: $c-ink;
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+
+    h2 { font-size: $fs-step-1; margin: 0; }
+    p, ol, dl, pre { margin: 0; }
+    ol { padding-left: 1.4em; }
+    li + li, details p { margin-top: $sp-2; }
+    code, pre { background: $c-page-dark; border-radius: $radius-md; }
+    code { padding: 0 $sp-1; }
+    pre { padding: $sp-3; font-size: $fs-step-1; }
+    summary { color: $c-accent; font-weight: $fw-semibold; cursor: pointer; }
+    dl { display: grid; gap: $sp-2 $sp-4; }
+    dt { font-weight: $fw-semibold; }
+    dd { margin: 0; color: $c-ink-soft; }
+    @media (min-width: $bp-sm) {
+      dl { grid-template-columns: max-content 1fr; }
+    }
+  }
+}
+
+.relation {
+  &__lessons {
+    display: grid;
+    gap: $sp-3;
+    .relation__panel {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      color: $c-ink-soft;
+      text-decoration: none;
+      strong { color: $c-ink; font-size: $fs-step-1; }
+      &:hover, &:focus-visible { border-color: $c-accent; background: $c-accent-light; }
+    }
+  }
+  &__lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $sp-2;
+  }
+}

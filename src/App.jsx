@@ -4,6 +4,7 @@ import Viewer from './pages/Viewer.jsx';
 import Playground from './pages/Playground.jsx';
 import Units from './pages/Units.jsx';
 import Relation from './pages/Relation.jsx';
+import RelationTutorial from './pages/RelationTutorial.jsx';
 import Vocab from './pages/Vocab.jsx';
 import Problems from './pages/Problems.jsx';
 import Concepts from './pages/Concepts.jsx';
@@ -26,7 +27,9 @@ export default function App() {
         <Route path="/viewer" element={<Viewer />} />
         <Route path="/playground" element={<Playground />} />
         <Route path="/units" element={<Units />} />
-        <Route path="/relation" element={<Relation />} />
+        <Route path="/relation" element={<Relation />}>
+          <Route path="tutorial/:topic?" element={<RelationTutorial />} />
+        </Route>
         <Route path="/problems" element={<Problems />} />
         <Route path="/concepts" element={<Concepts />} />
         <Route path="/summaries" element={<Summaries />} />
