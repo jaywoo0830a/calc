@@ -5,3 +5,10 @@
 dist
 README.md
 server/data
+
+**/.DS_Store
+**/.env*
+**/*.log
+server/models
+run
+docker-compose*.yml

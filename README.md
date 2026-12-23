@@ -9,29 +9,32 @@
 | **Framework** | React 19.2.7 |
 | **Build** | Vite 8.1.5 |
 | **Math** | decimal.js 10.4.3 |
-| **Server** | Nginx (latest) |
+| **Server** | Nginx (Alpine) |
 | **HTTPS** | Caddy (auto Let's Encrypt) |
-| **Container** | Docker multi-stage (node:24.18.0 → nginx:latest) |
+| **Container** | Docker multi-stage (node:24.18.0 → nginx:alpine) |
 
 ## Quick Start
 
 ### Docker Compose (recommended)
 
 ```bash
-# Production (HTTPS via Caddy)
-bash run/up.sh prod       # https://calc.rlawjddn00.online
+# 개발 (localhost 전용, Vite HMR)
+bash run/up.sh dev
+# 원격 서버에서 개발할 경우 SSH 터널 사용
+# ssh -L 3000:localhost:3000 user@server
+# http://localhost:3000
 
-# Development (Vite HMR, port 3000 — 로컬호스트 전용)
-bash run/up.sh dev        # 서버에서만 접근 가능
-
-# 집/로컬 PC에서 dev 보기 (SSH 터널)
-#   ssh -L 3000:localhost:3000 user@서버
-#   → 브라우저에서 http://localhost:3000
-
-# 종료 (dev|prod 각각)
-bash run/down.sh prod
+# dev 종료 후 운영 모드 시작
 bash run/down.sh dev
+bash run/up.sh prod       # https://calc.rlawjddn00.online
+bash run/down.sh prod     # 공유 Caddy도 종료되므로 다른 사이트에 영향
 ```
+
+- Docker Compose의 `up --wait --wait-timeout` 지원이 필요합니다. 기동 시 기본적으로 이미지를 빌드한 뒤 최대 120초 동안 프런트엔드와 API 응답을 확인합니다. 외부 DNS와 TLS는 별도 확인이 필요합니다.
+- 두 모드는 API와 데이터 볼륨을 공유합니다. 모드를 바꿀 때는 기존 모드를 먼저 종료하세요. 종료 시 데이터와 인증서 볼륨은 유지합니다.
+- 같은 모드를 재빌드하려면 `FORCE=1 bash run/up.sh dev`를 사용합니다. 다른 모드에 대한 보호는 유지됩니다.
+- 현재 설정으로 한 번 빌드한 뒤에는 `BUILD=0 bash run/up.sh dev`로 기존 이미지를 재사용할 수 있습니다. 의존성, API 또는 운영 프런트엔드가 변경된 경우 다시 빌드하세요.
+- `bash run/test.sh`로 실행 중인 서비스를 변경하지 않고 스크립트와 Compose 구성을 검사합니다.
 
 ### 1Gbps 전송 속도 최적화
 
@@ -45,20 +48,24 @@ bash run/down.sh dev
 | **스트리밍 프록시** | 대용량 미디어 다운/업로드 버퍼링 지연 제거 (`flush_interval`, 긴 `stream_timeout`) | `Caddyfile` |
 | **정적 파일 전송** | `sendfile`, `tcp_nopush/nodelay`, keepalive | `nginx.conf` |
 | **인코딩** | gzip 확대(텍스트·JS·JSON·wasm·ort 모델) + `gzip_static` | `nginx.conf` |
-| **브라우저 캐시** | 불변(aassets/) 1년, 모델/scanic-ml 7일 → 재다운로드 방지 | `nginx.conf` |
+| **브라우저 캐시** | 불변(assets/) 1년, 모델/scanic-ml 7일 → 재다운로드 방지 | `nginx.conf` |
 
-> **커널 TCP 튜닝(가장 큰 효과, root 필요)** — 소켓 버퍼가 기본값(약 200KB)이라 1Gbps 대역폭을 못 채웁니다.
-> `bash run/up.sh prod` 가 **자동으로** 적용하며(이미 적용됐으면 건너뜀, `NET_TUNE=0`으로 끔), 한 번만 실행하면 영속화됩니다:
-> ```bash
-> bash run/up.sh prod            # 최초 1회: 자동으로 sudo 커널 튜닝(+영속) 수행
-> # 비대화형(예: CI)이나 자동 적용을 원치 않을 때 수동 1회 적용:
-> sudo bash run/sysctl-net.sh --persist
-> ```
+### Linux 호스트 네트워크 설정 (선택)
+
+기본 기동은 호스트 설정을 변경하지 않습니다. 측정 결과 버퍼 상한이 병목일 때만 Linux 호스트에서 아래 명령을 선택해 사용하세요. Docker Desktop에서는 실행할 필요가 없습니다.
+
+```bash
+bash run/sysctl-net.sh --dry-run       # 쓰기 없이 변경 예정 값 확인
+sudo bash run/sysctl-net.sh            # 현재 부팅에만 적용
+sudo bash run/sysctl-net.sh --persist  # 즉시 적용 후 /etc/sysctl.d/99-calc-network.conf에 저장
+```
+
+`NET_TUNE=1 bash run/up.sh prod`는 기동 전 일시 적용하며 실패하면 중단합니다. 호스트 전역에서 송수신 버퍼 상한만 최대 32 MiB까지 올리고 더 큰 상한과 TCP 기본값은 유지합니다. 영구 설정을 해제하려면 생성된 파일을 검토해 제거하고 재부팅하세요. 이전 버전의 `/etc/sysctl.d/99-net-tuning.conf`는 자동으로 변경하지 않으므로 별도로 확인하세요.
 
 **재배포/재적용 방법:**
 ```bash
 # 1) nginx(calc) 재빌드 → 새 nginx.conf 반영
-bash run/up.sh prod            # 빌드+기동 (FORCE=1 bash run/up.sh prod)
+FORCE=1 bash run/up.sh prod
 
 # 2) Caddy 설정 리로드 (Caddyfile은 read-only 마운트)
 docker exec calc-caddy caddy reload

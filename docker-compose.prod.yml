@@ -1,5 +1,19 @@
 services:
+  calc:
+    labels:
+      calc.mode: prod
+  api:
+    labels:
+      calc.mode: prod
+
   caddy:
+    labels:
+      calc.mode: prod
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     image: caddy:alpine
     container_name: calc-caddy
     ports:
@@ -14,7 +28,8 @@ services:
       - caddy_config:/config
     restart: unless-stopped
     depends_on:
-      - calc
+      calc:
+        condition: service_healthy
 
 volumes:
   caddy_data:

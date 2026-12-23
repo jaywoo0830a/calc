@@ -9,7 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY server/package.json ./
-RUN npm install --legacy-peer-deps \
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --legacy-peer-deps --no-audit --no-fund \
     && npm rebuild better-sqlite3 # ABI 일치 보장 (캐시된 레이어 재사용 대비)
 
 COPY server/ ./
