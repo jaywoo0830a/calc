@@ -49,106 +49,108 @@
     to   { opacity: 1; transform: translateX(-50%) translateY(0); }
   }
 
-  // ---- Toolbar (liquid glass) -------------------------------
   &__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $sp-1 $sp-3;
-    margin: $sp-2 $sp-2 0 $sp-2;
-    background: rgba(255, 254, 247, 0.18);
-    backdrop-filter: blur(20px) saturate(120%);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
-    border: $border-thin solid rgba(255, 255, 255, 0.25);
-    border-radius: $radius-xl;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    flex-shrink: 0;
-    gap: $sp-1;
-    flex-wrap: wrap;
-    position: sticky;
-    top: calc($sp-2 + env(safe-area-inset-top, 0px));
+    flex: none;
+    position: relative;
     z-index: 40;
-    transition: all $transition-normal;
-
-    &:hover {
-      background: rgba(255, 254, 247, 0.25);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    }
+    container-type: inline-size;
+    background: $c-page;
+    border-bottom: 1px solid $c-rule;
   }
-
-  &__tools {
+  .pdf-bar {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: $sp-1 $sp-2;
     gap: $sp-1;
-  }
-
-  &__tool {
-    padding: $sp-1 $sp-3;
-    border: $border-thin solid rgba(255, 255, 255, 0.2);
-    border-radius: $radius-md;
-    background: rgba(255, 254, 247, 0.15);
     color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: rgba(255, 254, 247, 0.3); color: $c-ink; }
+    font-size: 0.85rem;
+    &__tools,
+    &__actions {
+      display: flex;
+      gap: 2px;
+      align-items: center;
     }
-
-    &--active {
-      background: rgba(92, 61, 46, 0.82);
-      color: $c-ink-inverse;
-      border-color: rgba(92, 61, 46, 0.6);
+    button,
+    select {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: $sp-1;
+      min-height: 2.4rem;
+      min-width: 2.4rem;
+      padding: 0 $sp-2;
+      border-radius: $radius-md;
+      white-space: nowrap;
     }
-
-    &--danger {
-      color: $c-error;
-      border-color: rgba(181, 67, 58, 0.5);
-
-      @media (hover: hover) {
-        &:hover { background: rgba(181, 67, 58, 0.15); color: $c-error; }
+    select {
+      display: none;
+      font: inherit;
+      color: $c-ink;
+      border: 1px solid $c-rule;
+      background: $c-paper;
+    }
+    button:hover {
+      background: $c-page-dark;
+    }
+    button[aria-pressed="true"],
+    button[aria-expanded="true"] {
+      background: $c-accent;
+      color: $c-page;
+    }
+    &__menu {
+      position: absolute;
+      top: 100%;
+      right: $sp-2;
+      background: $c-page;
+      border: 1px solid $c-rule;
+      border-radius: $radius-lg;
+      box-shadow: $shadow-lg;
+      min-width: 13rem;
+      max-height: min(55dvh, 20rem);
+      overflow: auto;
+      padding: $sp-1;
+      button {
+        width: 100%;
+        justify-content: flex-start;
+        padding-inline: $sp-3;
+      }
+    }
+    @container (max-width: 55rem) {
+      &__tools button span {
+        display: none;
+      }
+    }
+    @container (max-width: 33rem) {
+      padding-inline: $sp-1;
+      &__tools {
+        display: none;
+      }
+      select {
+        display: block;
+        max-width: 36%;
+        font-size: 1rem;
+        padding: 0 $sp-1;
+      }
+      button {
+        padding-inline: $sp-1;
+      }
+    }
+    @container (max-width: 20rem) {
+      button {
+        min-width: 2rem;
+      }
+      &__actions {
+        gap: 0;
       }
     }
   }
-
-  &__fullscreen-btn {
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: $border-thin solid rgba(212, 201, 181, 0.1);
-    border-radius: $radius-md;
-    background: rgba(255, 254, 247, 0.1);
-    color: $c-ink-soft;
-    font-size: $fs-step-1;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: rgba(255, 254, 247, 0.3); color: $c-ink; }
-    }
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid $c-link;
+    outline-offset: -2px;
   }
-
-  &__md-btn {
-    padding: $sp-1 $sp-3;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: $c-page;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-page-dark; color: $c-ink; }
-    }
-  }
-
   // ---- Document container ---------------------------------
   &__document {
     flex: 1;
@@ -166,8 +168,6 @@
     margin: 0 auto $sp-4;
     box-shadow: $shadow-md;
     background: #fff;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 600px;
     contain: layout style paint;       // heavy isolation for performance
     flex-shrink: 0;
     max-width: 100%;
@@ -1310,7 +1310,7 @@
   }
 
   // TOC가 열렸을 때 overlay 표시
-  @at-root .pdf-annotator__toc-sidebar--open ~ .pdf-annotator__toc-overlay {
+  @at-root .pdf-annotator__toc-sidebar--open + .pdf-annotator__toc-overlay {
     opacity: 1;
     pointer-events: auto;
   }
@@ -1324,51 +1324,23 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: $sp-3;
-    padding-top: $sp-10;
+    padding-top: $sp-4;
+    padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px));
     background: rgba(255, 254, 247, 0.92);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-right: $border-thin solid rgba(212, 201, 181, 0.15);
     z-index: 99;
+    visibility:hidden;
     transform: translateX(-100%);
     box-shadow: $shadow-lg;
     display: flex;
     flex-direction: column;
 
     &--open {
+      visibility:visible;
       transform: translateX(0);
     }
-  }
-
-  // TOC swipe trigger — left edge
-  &__toc-toggle {
-    position: fixed;
-    top: env(safe-area-inset-top, 0px);
-    left: 0;
-    z-index: 97;
-    width: 1.25rem;
-    height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    border: none;
-    border-right: $border-thin solid $c-rule;
-    border-radius: 0;
-    background: linear-gradient(to right, $c-page-dark, transparent);
-    opacity: 0.3;
-    transition: opacity $transition-fast;
-    cursor: pointer;
-
-    &:active { opacity: 0.5; }
-
-    @media (hover: hover) {
-      &:hover { opacity: 0.45; }
-    }
-  }
-
-  // TOC 열리면 토글도 오른쪽으로
-  @at-root .pdf-annotator__toc-sidebar--open ~ .pdf-annotator__toc-toggle {
-    left: min(18rem, 85vw);
-    background: linear-gradient(to right, transparent, $c-page-dark);
-    border-right: none;
-    border-left: $border-thin solid $c-rule;
   }
 
   &__toc-header {
@@ -1458,266 +1430,118 @@
     margin-left: $sp-2;
   }
 
-  // ---- Fullscreen modifier ---------------------------------
   &--fullscreen {
-    position: fixed;
-    inset: 0;
-    z-index: $z-fullscreen;
-    background: $c-paper;
-    // Responsive: desktop 최소 8px, mobile safe-area
-    padding: max($sp-2, env(safe-area-inset-top, 0px))
-             max($sp-2, env(safe-area-inset-right, 0px))
-             max($sp-2, env(safe-area-inset-bottom, 0px))
-             max($sp-2, env(safe-area-inset-left, 0px));
-
-    .pdf-annotator__toolbar {
-      border-radius: $radius-xl;
-      margin: 0;
-      background: rgba(248, 244, 235, 0.35);
-    }
-
-    .pdf-annotator__document {
-      padding: $sp-3 $sp-5;
-    }
-
-    .pdf-annotator__nav {
-      border-radius: $radius-xl;
-      margin: 0;
-    }
+    position:fixed;inset:0;z-index:$z-fullscreen;
+    background:$c-paper;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+      calc(4rem + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);
   }
-
-  // ---- Page navigation bar (liquid glass) -----------------
-  &__nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: $sp-1;
-    padding: $sp-2 $sp-3;
-    margin: 0 $sp-2 $sp-2 $sp-2;
-    background: rgba(255, 254, 247, 0.18);
-    backdrop-filter: blur(20px) saturate(120%);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
-    border: $border-thin solid rgba(255, 255, 255, 0.25);
-    border-radius: $radius-xl;
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    flex-shrink: 0;
-    position: sticky;
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
-    z-index: 40;
-  }
-
-  &__nav-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: $border-thin solid rgba(212, 201, 181, 0.1);
-    border-radius: $radius-md;
-    background: rgba(255, 254, 247, 0.1);
-    color: $c-ink-soft;
-    font-size: $fs-step-1;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover:not(:disabled) {
-        background: rgba(240, 235, 224, 0.25);
-        color: $c-ink;
-      }
-    }
-
-    &:active:not(:disabled) {
-      transform: scale(0.92);
-    }
-
-    &:disabled {
-      opacity: 0.2;
-      cursor: not-allowed;
-    }
-
-    &--active {
-      color: #e7b824;
-      border-color: rgba(231, 184, 36, 0.4);
-    }
-  }
-
-  &__nav-page {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
-  &__page-input {
-    width: 3.5rem;
-    height: 2.25rem;
-    padding: 0 $sp-2;
-    border: $border-thin solid rgba(212, 201, 181, 0.1);
-    border-radius: $radius-md;
-    background: rgba(255, 254, 247, 0.12);
-    color: $c-ink;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    text-align: center;
-    outline: none;
-    transition: border-color $transition-fast;
-
-    &::placeholder {
-      color: $c-ink-faint;
-      opacity: 0.6;
-    }
-
-    &:focus {
-      border-color: $c-accent;
-      background: rgba(255, 254, 247, 0.18);
-    }
-
-    // hide spinner arrows
-    &::-webkit-inner-spin-button,
-    &::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    -moz-appearance: textfield;
-  }
-
-  &__nav-info {
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    color: $c-ink-soft;
-    font-family: $ff;
-    white-space: nowrap;
-  }
-
-  // ---- Zoom slider -----------------------------------------
+  &__nav,
+  &__nav-page,
   &__zoom-slider {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    margin-left: $sp-2;
-    padding-left: $sp-2;
-    border-left: $border-thin solid rgba(212, 201, 181, 0.12);
-
-    input[type='range'] {
-      width: 4rem;
-      height: 1.5rem;
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-
-      &::-webkit-slider-runnable-track {
-        height: 0.25rem;
-        border-radius: 999px;
-        background: rgba(212, 201, 181, 0.3);
-      }
-      &::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-        background: $c-accent;
-        margin-top: -0.375rem;
-        cursor: pointer;
-      }
-      &::-moz-range-track {
-        height: 0.25rem;
-        border-radius: 999px;
-        background: rgba(212, 201, 181, 0.3);
-      }
-      &::-moz-range-thumb {
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-        background: $c-accent;
-        border: none;
-        cursor: pointer;
-      }
-    }
+    gap: $sp-1;
   }
-
-  &__zoom-label {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-ink-soft;
-    min-width: 2.5rem;
-    text-align: center;
-    font-family: $ff;
-  }
-
-  // ---- Layout mode buttons --------------------------------
-  &__layout-btn {
-    width: 2rem;
-    height: 2rem;
-    display: flex;
-    align-items: center;
+  &__nav {
+    flex: none;
     justify-content: center;
-    border: $border-thin solid rgba(212, 201, 181, 0.1);
-    border-radius: $radius-sm;
-    background: rgba(255, 254, 247, 0.1);
-    color: $c-ink-faint;
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: all $transition-fast;
-    padding: 0;
-
-    @media (hover: hover) {
-      &:hover { background: rgba(255, 254, 247, 0.3); color: $c-ink; }
+    background: $c-page;
+    padding: $sp-1;
+    border-top: 1px solid $c-rule;
+    font-variant-numeric: tabular-nums;
+    color: $c-ink;
+    button {
+      min-width: 2.4rem;
+      height: 2.4rem;
+      border-radius: $radius-md;
+      font-size: 1.35rem;
     }
-
-    &--active {
-      background: rgba(92, 61, 46, 0.12);
-      color: $c-accent;
-      border-color: rgba(92, 61, 46, 0.4);
+    button:disabled {
+      opacity: 0.35;
+    }
+    button:hover:not(:disabled) {
+      background: $c-page-dark;
+    }
+    .pdf-annotator__zoom-label {
+      font-size: 0.85rem;
+      padding-inline: $sp-1;
+      min-width: 3.3rem;
+    }
+  }
+  &__page-input {
+    width: 3.5rem;
+    height: 2.25rem;
+    background: $c-paper;
+    border: 1px solid $c-rule;
+    border-radius: $radius-md;
+    font: inherit;
+    text-align: center;
+    color: $c-ink;
+    appearance: textfield;
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+    &::placeholder {
+      color: $c-ink;
+      opacity: 1;
+    }
+  }
+  &__nav-info {
+    font-size: 0.9rem;
+  }
+  &__zoom-slider {
+    border-left: 1px solid $c-rule;
+    padding-left: $sp-3;
+    margin-left: $sp-3;
+    input {
+      accent-color: $c-accent;
+    }
+  }
+  @media (max-width: 40rem) {
+    &__nav,
+    &__zoom-slider {
+      gap: 0;
+    }
+    &__zoom-slider {
+      padding-left: $sp-1;
+      margin-left: $sp-1;
+      input {
+        display: none;
+      }
+    }
+    &__page-input {
+      font-size: 1rem;
+      width: 2.6rem;
+    }
+    &__nav button {
+      min-width: 2rem;
+    }
+    &__nav .pdf-annotator__zoom-label {
+      min-width: 2.9rem;
     }
   }
 
-  // ---- Document layout modes -------------------------------
-  &__document {
-    display: flex;
-    flex-direction: column;
-
-    &--horizontal {
-      flex-direction: row;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-
-      .react-pdf__Document {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-      }
-
-      .pdf-annotator__page-wrapper {
-        flex-shrink: 0;
-        scroll-snap-align: start;
-        min-height: 100%;
-      }
+  &__document--paginated {
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    padding: clamp(0.25rem, 1.2vw, 1rem);
+    overscroll-behavior: contain;
+    .react-pdf__Document {
+      width: max-content;
+      min-width: 100%;
+      margin: auto;
     }
-
-    // ── 정렬은 항상 중앙 (좌/우정렬 버튼 제거 — 2026-08-24) ─
-    &--paginated {
-      overflow: hidden;
-      justify-content: center;   // 세로 중앙 (남는 공간은 위/아래 균등)
-
-      .pdf-annotator__page-wrapper {
-        height: auto;            // 페이지 실제 크기 (100% 스트레치 → 줌아웃 시 하단 거대 여백 방지)
-        margin: 0 auto;          // 가로 중앙
-        box-shadow: none;
-        animation: pageFadeIn 0.3s ease;
-      }
+    .pdf-annotator__page-wrapper {
+      margin: auto;
+      max-width: none;
+      box-shadow: $shadow-sm;
     }
   }
 
-  @keyframes pageFadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
 }
-
-// ============================================================
 // 2026 CSS Progressive Enhancements
 // ============================================================
 
@@ -1851,150 +1675,5 @@
     // GPU-accelerated smooth scrolling
     will-change: scroll-position;
     scroll-behavior: smooth;
-  }
-
-  .pdf-annotator__page-wrapper {
-    // Chrome-only: heavy containment for paint isolation
-    content-visibility: auto;
-    contain-intrinsic-size: auto 600px;
-  }
-}
-
-// ── All Chrome: GPU layer promotion for glass morphism ──
-.is-chrome {
-  .pdf-annotator__toolbar,
-  .pdf-annotator__nav {
-    // Promote to GPU layer for smooth backdrop-filter
-    transform: translateZ(0);
-    will-change: transform;
-  }
-}
-
-// ============================================================
-// Mobile (≤ 767px): 툴바/네비를 한 줄로 압축 — 세로 공간 확보
-// (8개 도구 버튼이 줄바꿈으로 2~3줄 차지하던 것을 가로 스크롤 1줄로)
-// ============================================================
-@media (max-width: 767px) {
-  .pdf-annotator {
-    &__toolbar {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: $sp-1;
-      margin: $sp-1 $sp-1 0 $sp-1;
-
-      &::-webkit-scrollbar { display: none; }
-    }
-
-    &__tools {
-      flex-wrap: nowrap;
-      gap: 0.25rem;
-    }
-
-    &__tool {
-      padding: $sp-1 $sp-2;
-      font-size: $fs-step--2;
-      flex-shrink: 0;
-    }
-
-    &__fullscreen-btn,
-    &__md-btn {
-      flex-shrink: 0;
-    }
-
-    &__nav {
-      gap: 0.25rem;
-      padding: $sp-1 $sp-2;
-      margin: 0 $sp-1 $sp-1 $sp-1;
-      justify-content: center;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar { display: none; }
-    }
-
-    &__nav-btn {
-      width: 2rem;
-      height: 2rem;
-    }
-
-    &__page-input {
-      width: 2.75rem;
-      height: 2rem;
-    }
-
-    // 줌 슬라이더 컴팩트 — 모바일에서는 − / + 만 유지
-    &__zoom-slider {
-      gap: 0.125rem;
-      margin-left: $sp-1;
-      padding-left: $sp-1;
-
-      // 슬라이더는 숨김
-      input[type='range'] {
-        display: none;
-      }
-
-      // 1:1 리셋 버튼 숨김
-      button:last-of-type {
-        display: none;
-      }
-    }
-
-    &__zoom-label {
-      display: none;
-    }
-  }
-
-  // 풀스크린: 플로팅 FAB 행(✂️🕘📋⚡⏱🎲, z-450) 위로 네비를 들어 올려
-  // ◀ 페이지 버튼이 가려지지 않게 한다 (FAB 행 높이 2.5rem + 여백만큼).
-  // FAB는 어노테이터 컨테이너 내부에 렌더되어 네이티브 풀스크린에서도
-  // 계속 보이므로 네이티브/폴백 공통으로 올린다.
-  .pdf-annotator--fullscreen .pdf-annotator__nav {
-    margin: 0 $sp-1 calc($sp-2 + 2.5rem + $sp-2 + env(safe-area-inset-bottom, 0px)) $sp-1;
-  }
-}
-
-// ============================================================
-// Mobile (≤ 767px): 비풀스크린일 땐 툴바/네비 숨김 — 최소한만
-// (자동 풀스크린 유도 + 나가면 ⛶ 진입 버튼만 남김)
-// ============================================================
-@media (max-width: 767px) {
-  .pdf-annotator:not(.pdf-annotator--fullscreen) {
-    .pdf-annotator__toolbar,
-    .pdf-annotator__nav {
-      display: none;
-    }
-  }
-
-  // 모바일 전용 풀스크린 진입 버튼 (우하단, ✂️/🕘와 같은 스타일)
-  .pdf-annotator__mobile-fullscreen-btn {
-    position: fixed;
-    right: $sp-4;
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
-    z-index: 500;
-    width: 2.5rem;
-    height: 2.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: $border-thin solid rgba(212, 201, 181, 0.55);
-    border-radius: 50%;
-    background: rgba(255, 254, 247, 0.45);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: $shadow-sm;
-    color: $c-ink-soft;
-    font-size: $fs-step-1;
-    line-height: 1;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    &:hover {
-      border-color: $c-accent;
-      color: $c-accent;
-      background: rgba(255, 254, 247, 0.7);
-    }
   }
 }
