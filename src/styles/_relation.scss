@@ -397,3 +397,90 @@
     gap: $sp-2;
   }
 }
+
+.relation__workspace {
+  width: min(100%, 74rem);
+  margin: 0 auto;
+  padding: 0 $sp-1 $sp-8;
+  color: $c-ink;
+  overflow-wrap: anywhere;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: $sp-2;
+    border-bottom: 1px solid $c-rule;
+    margin-bottom: $sp-3;
+    padding-bottom: $sp-2;
+  }
+  .relation__title { font-size: $fs-step-2; margin: 0; }
+  .relation__help { color: $c-link; font-weight: normal; text-decoration: underline; }
+  h2 {
+    margin: 0;
+    font-size: $fs-step-0;
+    letter-spacing: normal;
+    text-transform: none;
+    color: $c-ink;
+  }
+  .relation__panel { min-width: 0; padding: $sp-4; }
+  .relation__layout, .relation__results {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: $sp-4;
+    align-items: start;
+    min-width: 0;
+  }
+  .relation__settings {
+    small { color: $c-ink-soft; line-height: 1.5; }
+    summary { cursor: pointer; color: $c-accent; font-size: $fs-step--1; }
+    details { border-top: 1px solid $c-rule; padding-top: $sp-3; }
+    details .relation__field { margin-top: $sp-2; }
+    .relation__input { font: 1rem/1.5 ui-monospace, monospace; }
+    .relation__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .relation__field > span:first-child { font-weight: $fw-semibold; }
+  }
+  .relation__guide {
+    line-height: 1.6;
+    p, dl, dd { margin: 0; }
+    dl { border-top: 1px solid $c-rule; padding-top: $sp-4; display: grid; gap: $sp-2 $sp-4; }
+    dt { font-weight: $fw-semibold; }
+    dd { color: $c-ink-soft; }
+    @media (min-width: $bp-sm) { dl { grid-template-columns: auto 1fr; } }
+  }
+  .relation__slider-row { flex-wrap: wrap; }
+  .relation__slider-label { white-space: normal; font-size: $fs-step-0; font-variant-numeric: tabular-nums; }
+  .relation__slider { min-width: 8rem; height: 2rem; }
+  .relation__results .relation__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .relation__card-value { font-variant-numeric: tabular-nums; }
+  .relation__card-unit, p.relation__section, .relation__card-label { color: $c-ink-soft; font-size: 0.75rem; }
+  .relation__metrics .relation__card:first-child { background: $c-accent-light; border-color: $c-accent; }
+  .relation__chart-cell .relation__section { text-transform: none; letter-spacing: normal; font-size: $fs-step--1; color: $c-accent; }
+  .relation__chart-cell:last-child .relation__section { color: #3d5a80; }
+  .relation__chips { align-items: center; }
+  .relation__chips label { min-width: 0; }
+  @media (min-width: 40rem) {
+    .relation__results .relation__metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .relation__charts { flex-direction: row; }
+  }
+  @media (min-width: 56rem) {
+    .relation__layout { grid-template-columns: clamp(18rem, 28%, 22rem) minmax(0,1fr); }
+    .relation__settings { position: sticky; top: $sp-2; max-height: calc(100dvh - 5rem); overflow-y: auto; }
+  }
+  @media (max-width: 39.99rem) {
+    .relation__panel { padding: $sp-3; }
+    .relation__form { display: grid; gap: $sp-2; grid-template-columns: minmax(0,1fr); }
+    .relation__title { font-size: clamp(1.25rem, 6vw, $fs-step-2); }
+    .relation__form > div.relation__field {
+      display: grid;
+      align-items: center;
+      grid-template-columns: 4.5rem minmax(0,1fr);
+    }
+    .relation__domain input { padding-inline: $sp-2; }
+    .relation__slider { flex-basis: 100%; }
+    .relation__slider-label { margin-left: auto; }
+    .relation__slider-row { gap: $sp-1; }
+    input { font-size: 1rem; }
+  }
+}

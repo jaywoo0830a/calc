@@ -99,7 +99,6 @@
   }
   .tex-workspace {
     display: grid;
-    gap: $sp-3;
     grid-template-columns: minmax(0, 1fr);
   }
   @media (min-width: $bp-md) {
@@ -141,7 +140,7 @@
     background: $c-page;
   }
   .tex-source .cm-scroller {
-    min-height: 7rem;
+    min-height: clamp(9rem, 19vh, 16rem);
     max-height: 20rem;
     font-size: 0.95rem;
   }
@@ -172,7 +171,7 @@
   }
   .tex-symbols {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
     gap: $sp-2;
     max-height: 26rem;
     overflow-y: auto;
@@ -186,14 +185,16 @@
       height: 100%;
       display: grid;
       gap: $sp-1;
-      padding-top: $sp-5;
+      padding: $sp-2;
+      align-content: center;
       grid-template-columns: minmax(0, 1fr);
       > span {
         overflow-x: auto;
-        padding: $sp-2 0;
+        padding: $sp-1 1.5rem;
         font-size: 1rem;
       }
       code {
+        font-size: $fs-step--1;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -229,5 +230,77 @@
   .tex-list code {
     min-width: 0;
     max-width: 100%;
+  }
+}
+
+.to-katex {
+  .tex-desk {
+    background: $c-page;
+    border: 1px solid $c-rule;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-xs;
+    min-width: 0;
+  }
+  .tex-workspace {
+    section { border: 0; box-shadow: none; background: transparent; }
+    section + section {
+      border-radius: 0;
+      border-top: 1px solid $c-rule;
+      @media (min-width: $bp-md) {
+        border-top: 0;
+        border-left: 1px solid $c-rule;
+      }
+    }
+    .tex-panel-head {
+      justify-content: space-between;
+      min-height: 2rem;
+      button { padding: $sp-1 $sp-2; background: $c-page-dark; }
+    }
+    .tex-valid { color: $c-equals; }
+    .tex-preview { font-size: 1.25rem; }
+
+  }
+  .tex-wrap .tex-actions {
+    padding: $sp-3 $sp-4;
+    border-top: 1px solid $c-rule;
+    background: $c-accent-light;
+    button:last-child { margin-left: auto; }
+  }
+  .tex-wrap .tex-tools nav {
+    gap: $sp-1;
+    border-bottom: 1px solid $c-rule;
+    margin-top: -$sp-2;
+    button {
+      border: none;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      color: $c-ink-soft;
+      &:hover, &[aria-pressed='true'] {
+        background: transparent;
+        color: $c-accent;
+        border-color: $c-accent;
+      }
+      &[aria-pressed='true'] { font-weight: $fw-bold; }
+    }
+  }
+  .tex-tools input[type='search'] { flex: 1; min-width: 7rem; max-width: 24rem; }
+  @media (max-width: 47.99rem) {
+    .tex-heading { font-size: $fs-step--1; }
+    .tex-heading h1 { flex-basis: 100%; }
+    .tex-wrap .tex-workspace section, .tex-wrap .tex-tools { padding: $sp-3; gap: $sp-2; }
+    .tex-workspace .cm-scroller { min-height: 6rem; font-size: 1rem; }
+    .tex-wrap .tex-actions {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      padding: $sp-2;
+      button { padding: $sp-2 $sp-1; width: 100%; }
+    }
+    .tex-wrap .tex-tools nav {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      button { padding: $sp-2 0; }
+    }
+    .tex-wrap .tex-tools input, .tex-wrap .tex-tools select { font-size: 1rem; }
+    .tex-symbols { grid-template-columns: repeat(2,minmax(0,1fr)); }
   }
 }

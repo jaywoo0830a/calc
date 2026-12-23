@@ -87,60 +87,66 @@ export default function ToKaTeX() {
             KaTeX docs ↗
           </a>
         </header>
-        <div className="tex-row">
-          <button title="Switch between display and inline math" onClick={() => setDisplay(!display)}>
-            {display ? 'Display' : 'Inline'} mode
-          </button>
-          <button onClick={() => setTab('Library')}>Save &amp; history</button>
-        </div>
-        <div className="tex-workspace">
-          <section>
-            <h2>LaTeX source</h2>
-            <Source value={tex} editor={source} onChange={setTex} error={result} />
-            <small>Type \ for commands. Tab accepts a suggestion or selects the next field.</small>
-          </section>
-          <section>
-            <h2>{!result.html && last ? 'Last valid preview' : 'KaTeX preview'}</h2>
-            {!tex.trim() ? (
-              <p className="tex-empty">Enter a formula or choose a symbol below.</p>
-            ) : (
-              <div className="tex-preview" dangerouslySetInnerHTML={{ __html: result.html || last }} />
-            )}
-          </section>
-        </div>
-        {result.message && (
-          <div className="tex-error" role="alert">
-            <button
-              onClick={() => {
-                source.current?.locate(result.pos);
-              }}
-            >
-              Line {result.line}, column {result.column}
-            </button>{' '}
-            {result.message} {result.hint}
-            {result.fix != null && (
-              <div>
-                <code>{result.fix}</code> <button onClick={() => replace(result.fix)}>Apply fix</button>
+        <div className="tex-desk">
+          <div className="tex-workspace">
+            <section>
+              <div className="tex-row tex-panel-head">
+                <h2>LaTeX source</h2>
+                <small className={valid ? 'tex-valid' : ''} role="status">
+                  {valid ? '✓ Valid KaTeX' : tex.trim() ? 'Check source' : 'Ready'}
+                </small>
               </div>
-            )}
+              <Source value={tex} editor={source} onChange={setTex} error={result} />
+              <small>Type \ for commands. Tab accepts a suggestion or selects the next field.</small>
+            </section>
+            <section>
+              <div className="tex-row tex-panel-head">
+                <h2>{tex.trim() && !result.html && last ? 'Last valid preview' : 'KaTeX preview'}</h2>
+                <button title="Switch between display and inline math" onClick={() => setDisplay(!display)}>
+                  {display ? 'Display' : 'Inline'} mode
+                </button>
+              </div>
+              {!tex.trim() ? (
+                <p className="tex-empty">Enter a formula or choose a symbol below.</p>
+              ) : (
+                <div className="tex-preview" dangerouslySetInnerHTML={{ __html: result.html || last }} />
+              )}
+            </section>
           </div>
-        )}
-        {result.macroError && (
-          <p role="alert">
-            {result.macroError} <button onClick={() => setTab('Library')}>Edit macros</button>
-          </p>
-        )}
-        <div className="tex-row">
-          <small>{valid ? '✓ Valid KaTeX' : tex.trim() ? 'Check source' : 'Ready'}</small>
-          <button disabled={!tex} onClick={() => copy(tex)}>
-            Copy LaTeX
-          </button>
-          <button disabled={!tex} onClick={() => copy('$' + tex + '$')}>
-            Copy $…$
-          </button>
-          <button disabled={!tex} onClick={() => copy('$$' + tex + '$$')}>
-            Copy $$…$$
-          </button>
+          {result.message && (
+            <div className="tex-error" role="alert">
+              <button
+                onClick={() => {
+                  source.current?.locate(result.pos);
+                }}
+              >
+                Line {result.line}, column {result.column}
+              </button>{' '}
+              {result.message} {result.hint}
+              {result.fix != null && (
+                <div>
+                  <code>{result.fix}</code> <button onClick={() => replace(result.fix)}>Apply fix</button>
+                </div>
+              )}
+            </div>
+          )}
+          {result.macroError && (
+            <p role="alert">
+              {result.macroError} <button onClick={() => setTab('Library')}>Edit macros</button>
+            </p>
+          )}
+          <div className="tex-row tex-actions">
+            <button className="primary" disabled={!tex} onClick={() => copy(tex)}>
+              Copy LaTeX
+            </button>
+            <button disabled={!tex} onClick={() => copy('$' + tex + '$')}>
+              Copy $…$
+            </button>
+            <button disabled={!tex} onClick={() => copy('$$' + tex + '$$')}>
+              Copy $$…$$
+            </button>
+            <button onClick={() => setTab('Library')}>Save &amp; history</button>
+          </div>
           {storageError && <span role="alert">{storageError}</span>}
           {session.damaged && (
             <span role="alert">
@@ -154,14 +160,14 @@ export default function ToKaTeX() {
             {message}
           </div>
         )}
-        <nav className="tex-row" aria-label="Formula tools">
-          {Object.keys(panels).map((name) => (
-            <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
-              {name}
-            </button>
-          ))}
-        </nav>
         <section className="tex-tools">
+          <nav className="tex-row" aria-label="Formula tools">
+            {Object.keys(panels).map((name) => (
+              <button key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
+                {name}
+              </button>
+            ))}
+          </nav>
           <Panel
             {...{
               tex,
