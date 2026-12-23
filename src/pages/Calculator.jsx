@@ -194,7 +194,7 @@ export default function Calculator() {
     <AppLayout className={'calculator' + (sci ? ' calculator--sci' : '')}>
       <div className={'calculator__layout' + (historyOpen ? ' with-history' : '')}>
         <div className="calculator__main">
-          <div className="calculator__toolbar">
+          <div className="calculator__toolbar calculator__top">
             <div className="calculator__modes" role="group" aria-label="Calculator mode">
               <button
                 aria-pressed={!sci}
@@ -210,33 +210,21 @@ export default function Calculator() {
               </button>
             </div>
             <button
+              aria-label="ƒx"
               aria-pressed={panel === 'formula'}
               onClick={() => toggle('formula')}
               title="Type a formula (F)"
             >
-              ƒx
+              ƒx<span className="calculator__formula-label"> Formula</span>
             </button>
-            <button aria-pressed={historyOpen} onClick={() => setHistoryOpen((v) => !v)}>
+            <button aria-expanded={historyOpen} onClick={() => setHistoryOpen((v) => !v)}>
               History
             </button>
           </div>
-          <Display calc={calc} copy={copy} notice={notice} />
+          <Display calc={calc} copy={copy} notice={notice} expressionMode={panel === 'formula'} />
           <div className="calculator__toolbar">
-            <button
-              onClick={() => calc.run('undo')}
-              disabled={!calc.canUndo}
-              title="Undo (⌘/Ctrl Z)"
-              aria-label="Undo"
-            >
-              ↶
-            </button>
-            <button
-              onClick={() => calc.run('redo')}
-              disabled={!calc.canRedo}
-              title="Redo (⌘/Ctrl Shift Z)"
-              aria-label="Redo"
-            >
-              ↷
+            <button onClick={() => setMuted(sound.toggle())} aria-label="Toggle sound" aria-pressed={muted}>
+              {muted ? 'Sound off' : 'Sound on'}
             </button>
             <div className="calculator__spacer" />
             <button onClick={changeAngle} title="Switch degree and radian input">
@@ -246,6 +234,7 @@ export default function Calculator() {
               SI
             </button>
             <select
+              title="Display precision · extra digits are truncated"
               aria-label="Display precision"
               value={calc.digits}
               onChange={(e) => calc.setDigits(+e.target.value)}
@@ -339,19 +328,16 @@ export default function Calculator() {
             </form>
           )}
           <Keypad onAction={keypad} sciMode={sci} invMode={inv} calc={calc} />
-          <footer className="calculator__footer">
-            <small>
-              {panel === 'formula' ? 'Expression' : 'Sequential'} · {calc.digits} digits · truncated
-            </small>
-            <button onClick={() => setMuted(sound.toggle())} aria-label="Toggle sound" aria-pressed={muted}>
-              {muted ? 'Sound off' : 'Sound on'}
-            </button>
-          </footer>
         </div>
         {historyOpen && (
           <aside className="calculator__history" aria-label="Calculation history">
             <div className="calculator__line">
-              <h2>History</h2>
+              <div className="calculator__history-title">
+                <h2>History</h2>
+                <small>
+                  {calc.volatile ? 'In memory only' : 'This tab'} · {calc.history.length} / 50 results
+                </small>
+              </div>
               <button
                 disabled={!calc.history.length}
                 onClick={() => {
@@ -367,9 +353,6 @@ export default function Calculator() {
                 ×
               </button>
             </div>
-            <small>
-              {calc.volatile ? 'In memory only' : 'This tab'} · {calc.history.length} / 50 results
-            </small>
             {!!calc.history.length && (
               <input
                 type="search"
@@ -382,12 +365,8 @@ export default function Calculator() {
             <div className="calculator__entries">
               {!calc.history.length ? (
                 <div className="calculator__empty">
-                  <strong>Your results will appear here.</strong>
-                  <p>Select a result to use it in the next calculation.</p>
-                  <p>
-                    Try <b>200 + 15% =</b> for a percentage increase. Press <b>ƒx</b> for parentheses and
-                    powers.
-                  </p>
+                  <strong>No calculations yet</strong>
+                  <p>Press = to add a result. Select it here to use it again.</p>
                 </div>
               ) : !items.length ? (
                 <p>No matching calculations.</p>

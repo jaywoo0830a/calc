@@ -6,10 +6,11 @@
   font-variant-numeric: tabular-nums;
 
   &__layout {
-    width: min(100%, 32rem);
+    width: min(100%, 34rem);
     margin: auto;
     flex: 1 0 auto;
-    max-height: 48rem;
+    max-height: 49rem;
+    min-height: min-content;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: $sp-4;
@@ -24,7 +25,6 @@
   }
   &__toolbar,
   &__line,
-  &__footer,
   &__modes,
   &__registers {
     display: flex;
@@ -35,8 +35,7 @@
   &__line {
     flex-wrap: wrap;
   }
-  &__toolbar,
-  &__footer {
+  &__toolbar {
     justify-content: space-between;
   }
   &__spacer {
@@ -87,7 +86,7 @@
       &:disabled {
         opacity: 0.5;
       }
-      &[aria-pressed='true']:not(.calculator__footer button),
+      &[aria-pressed='true']:not([aria-label='Toggle sound']),
       &[type='submit'] {
         background: $c-accent;
         color: $c-page;
@@ -99,17 +98,49 @@
       color: $c-ink-soft;
     }
   }
+  &__main {
+    border-radius: $radius-lg;
+    border: 1px solid $c-rule;
+    background: $c-page;
+    box-shadow: $shadow-xs;
+    padding: $sp-4;
+  }
+  &__toolbar {
+    button[aria-expanded='true'] {
+      color: $c-accent;
+      background: $c-page-dark;
+    }
+    button[aria-label='Toggle sound'] {
+      padding-inline: $sp-1;
+      border-color: transparent;
+      font-weight: $fw-normal;
+    }
+  }
   &__modes {
     flex: 1;
-    gap: 0;
+    margin-right: auto;
     button {
-      flex: 1;
+      border-radius: 0;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 0.95rem;
+      &[aria-pressed='true']:not(:disabled) {
+        color: $c-accent;
+        background: transparent;
+        border-color: $c-accent;
+        font-weight: $fw-bold;
+      }
     }
-    button:first-child {
-      border-radius: $radius-md 0 0 $radius-md;
-    }
-    button:last-child {
-      border-radius: 0 $radius-md $radius-md 0;
+  }
+  &__shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--calc-gap);
+    button {
+      color: $c-accent;
+      font-size: 0.95rem;
+      border-color: $c-rule-light;
+      background: $c-paper;
     }
   }
   &__display,
@@ -124,7 +155,7 @@
   }
   &__display {
     text-align: right;
-    box-shadow: $shadow-inset;
+    background: $c-paper;
     .calculator__line {
       justify-content: flex-end;
       font-size: $fs-step--1;
@@ -132,13 +163,28 @@
     }
     button {
       padding: 0 $sp-2;
-      min-height: 1.7rem;
-      background: $c-page-dark;
+      min-height: 2rem;
+      min-width: 2.1rem;
+      &[aria-label] {
+        font-size: 1.15rem;
+      }
     }
     [role='alert'] {
       color: $c-error;
       font-size: $fs-step--1;
     }
+  }
+  &__method {
+    margin-right: auto;
+    font-weight: $fw-semibold;
+  }
+  &__readout {
+    float: left;
+    max-width: 100%;
+    font-size: $fs-step--1;
+    color: $c-equals;
+    text-align: left;
+    margin-right: $sp-2;
   }
   &__registers {
     margin-right: auto;
@@ -158,6 +204,7 @@
     user-select: text;
   }
   &__result {
+    clear: both;
     line-height: 1.22;
     font-size: clamp(2rem, 5.5vw, 3rem);
     font-weight: $fw-bold;
@@ -165,10 +212,6 @@
     white-space: nowrap;
     overflow-x: auto;
     user-select: text;
-  }
-  &__toolbar button[aria-label] {
-    font-size: 1.1rem;
-    line-height: 1;
   }
   &__panel {
     display: grid;
@@ -205,7 +248,7 @@
   &__keypad {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(6, minmax(2.6rem, 1fr));
+    grid-template-rows: repeat(5, minmax(2.75rem, 1fr));
     gap: var(--calc-gap);
     .calculator__btn {
       font-size: 1.25rem;
@@ -240,22 +283,13 @@
       font-size: 1rem;
     }
   }
-  &__footer {
-    button {
-      border: none;
-      background: transparent;
-      white-space: nowrap;
-      padding: 0 $sp-1;
-    }
-    small {
-      font-size: 0.75rem;
-    }
-  }
   &__history {
     min-height: 0;
+    .calculator__history-title {
+      margin-right: auto;
+    }
     h2 {
       font-size: $fs-step-1;
-      margin-right: auto;
     }
     button {
       min-height: 1.9rem;
@@ -263,7 +297,7 @@
     input {
       flex: none;
       width: 100%;
-      font-size: 0.9rem;
+      font-size: 1rem;
     }
   }
   &__entries {
@@ -276,7 +310,11 @@
       border-radius: 0;
       border-top: 1px solid $c-rule;
       padding: $sp-3 $sp-1;
-      text-align: right;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: $sp-1 $sp-3;
+      text-align: left;
       flex-shrink: 0;
       overflow-wrap: anywhere;
       &:hover {
@@ -286,7 +324,7 @@
         display: block;
         color: $c-ink;
         font-size: $fs-step-1;
-        margin-top: $sp-1;
+        margin-left: auto;
       }
       span {
         font-weight: $fw-normal;
@@ -309,7 +347,7 @@
   }
   @media (min-width: 60rem) {
     &__layout.with-history {
-      width: min(100%, 54rem);
+      width: min(100%, 57rem);
       grid-template-columns: minmax(0, 1fr) 21rem;
     }
     &--sci .calculator__layout.with-history {
@@ -317,16 +355,47 @@
       grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
     }
   }
+  // Keep the last keypad row clear of the shared text-selection dock.
+  @media (max-width: 63.99rem) {
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 64rem) and (max-width: 81rem) {
+    &--sci .calculator__layout.with-history {
+      padding-inline: 1.25rem;
+    }
+  }
+  @media (min-height: 30rem) and (max-height: 51rem) {
+    &__display {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    scroll-padding-top: 9rem;
+  }
   @media (max-width: 59.999rem) {
     &__layout.with-history {
-      grid-template-rows: auto minmax(18rem, 1fr);
+      display: flex;
+      flex-direction: column;
       max-height: none;
+      gap: var(--calc-gap);
+      padding: $sp-2;
+      background: $c-page;
+      border: 1px solid $c-rule;
+      border-radius: $radius-lg;
+      .calculator__main {
+        display: contents;
+      }
+      .calculator__top {
+        order: -3;
+      }
+      .calculator__display {
+        order: -2;
+      }
     }
     &__history {
-      grid-row: 1;
-      max-height: 22rem;
-      height: 40vh;
-      min-height: 14rem;
+      order: -1;
+      height: clamp(14rem, 36vh, 22rem);
+      flex: none;
     }
   }
   @media (min-width: 46rem) {
@@ -335,28 +404,56 @@
     }
     &--sci .calculator__keypad-area {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: $sp-4;
+    }
+    &--sci .calculator__keypad--eng {
+      grid-template-rows: repeat(6, minmax(2.3rem, 1fr));
     }
   }
   @media (max-width: 45.999rem) {
     &--sci .calculator__keypad-area {
       grid-template-rows: auto 1fr;
     }
-    &--sci .calculator__keypad {
-      gap: 4px;
-      grid-template-rows: repeat(6, minmax(2.25rem, 1fr));
-    }
     &--sci .calculator__keypad--eng {
-      grid-template-rows: repeat(6, minmax(2rem, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(2.35rem, 1fr));
+      gap: $sp-1;
+      .calculator__btn--sci {
+        font-size: 0.9rem;
+      }
     }
-    &--sci .calculator__btn--sci {
-      font-size: 0.9rem;
+  }
+  @media (max-width: 32rem) {
+    &__main,
+    &__panel,
+    &__history {
+      padding: $sp-2;
+    }
+    &__formula-label {
+      display: none;
+    }
+    &__toolbar button,
+    &__toolbar select {
+      padding-inline: $sp-2;
     }
     &__display {
       padding: $sp-2 $sp-3;
     }
+    &__layout {
+      --calc-gap: 0.4rem;
+    }
+  }
+  @media (max-width: 23rem) {
     &__toolbar button,
-    &__toolbar select {
-      padding: $sp-1 0.48rem;
+    &__toolbar select,
+    &__panel button {
+      padding-inline: 0.3rem;
+    }
+    &__modes button {
+      font-size: $fs-step--1;
+    }
+    &__history button {
+      padding-inline: $sp-2;
     }
   }
   @media (max-height: 740px) {
@@ -369,18 +466,5 @@
     &__result {
       font-size: 2rem;
     }
-  }
-}
-
-.calculator__footer {
-  padding-left: 1.75rem;
-}
-@media (max-width: 23rem) {
-  .calculator__footer {
-    flex-wrap: wrap;
-  }
-  .calculator__toolbar button,
-  .calculator__toolbar select {
-    padding-inline: 0.35rem;
   }
 }

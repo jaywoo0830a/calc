@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatNumber } from '../lib/calculator.js';
 
-export default function Display({ calc, copy, notice }) {
+export default function Display({ calc, copy, notice, expressionMode }) {
   const result = useRef(null);
   useEffect(() => {
     result.current.scrollLeft = result.current.scrollWidth;
@@ -9,6 +9,28 @@ export default function Display({ calc, copy, notice }) {
   return (
     <section className="calculator__display" aria-label="Calculator display">
       <div className="calculator__line">
+        <small className="calculator__method">{expressionMode ? 'Expression' : 'Sequential'}</small>
+        <button
+          onClick={() => calc.run('undo')}
+          disabled={!calc.canUndo}
+          title="Undo (⌘/Ctrl Z)"
+          aria-label="Undo"
+        >
+          ↶
+        </button>
+        <button
+          onClick={() => calc.run('redo')}
+          disabled={!calc.canRedo}
+          title="Redo (⌘/Ctrl Shift Z)"
+          aria-label="Redo"
+        >
+          ↷
+        </button>
+        <button onClick={() => copy(calc.result)} disabled={!!calc.error}>
+          Copy
+        </button>
+      </div>
+      <div className="calculator__readout">
         <div className="calculator__registers">
           {calc.mem != null && (
             <button onClick={() => calc.run('mem', 'recall')} title={'Recall memory ' + calc.mem}>
@@ -22,9 +44,6 @@ export default function Display({ calc, copy, notice }) {
           )}
         </div>
         <span role="status">{notice}</span>
-        <button onClick={() => copy(calc.result)} disabled={!!calc.error}>
-          Copy
-        </button>
       </div>
       <div className="calculator__expression" title={calc.expression}>
         {calc.expression || '\u00a0'}

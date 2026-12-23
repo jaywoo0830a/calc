@@ -19,6 +19,8 @@ const basic = [
   ['digit', '0'],
   ['decimal', '.', 'Decimal point'],
   ['equals', '=', 'Calculate'],
+];
+const shortcuts = [
   ['percent', '%', 'Percent · relative to the first value for + and −'],
   ['ans', 'Ans', 'Recall last answer'],
   ['temp', '→T', 'Store temporary value', 'store'],
@@ -59,61 +61,74 @@ const inverse = {
 };
 export default function Keypad({ onAction, sciMode, invMode, calc }) {
   return (
-    <div className="calculator__keypad-area">
-      {sciMode && (
-        <div className="calculator__keypad calculator__keypad--eng">
-          {science.map(([key, label], i) => {
-            const [value, text] = (invMode && inverse[key]) || [key, label];
-            const action =
-              i >= 20
-                ? 'mem'
-                : key === 'toggleInv'
-                  ? 'toggleInv'
-                  : ['pow', 'mod'].includes(key)
-                    ? 'operator'
-                    : ['pi', 'e'].includes(key)
-                      ? 'const'
-                      : 'unary';
+    <>
+      <div className="calculator__shortcuts" role="group" aria-label="Percentage and saved values">
+        {shortcuts.map(([action, label, title, value]) => (
+          <button
+            key={label}
+            title={title}
+            disabled={
+              (action === 'ans' && calc.ans == null) ||
+              (action === 'temp' && value === 'recall' && calc.temp == null)
+            }
+            onClick={() => onAction(action, value ?? label)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="calculator__keypad-area">
+        {sciMode && (
+          <div className="calculator__keypad calculator__keypad--eng">
+            {science.map(([key, label], i) => {
+              const [value, text] = (invMode && inverse[key]) || [key, label];
+              const action =
+                i >= 20
+                  ? 'mem'
+                  : key === 'toggleInv'
+                    ? 'toggleInv'
+                    : ['pow', 'mod'].includes(key)
+                      ? 'operator'
+                      : ['pi', 'e'].includes(key)
+                        ? 'const'
+                        : 'unary';
+              return (
+                <button
+                  key={key}
+                  className="calculator__btn calculator__btn--sci"
+                  disabled={action === 'mem' && ['clear', 'recall'].includes(value) && calc.mem == null}
+                  aria-pressed={action === 'toggleInv' ? invMode : undefined}
+                  onClick={() => onAction(action, value)}
+                >
+                  {text}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div className="calculator__keypad calculator__keypad--basic">
+          {basic.map(([action, label, title, value]) => {
+            const kind =
+              action === 'operator'
+                ? 'op'
+                : action === 'equals'
+                  ? 'eq'
+                  : ['digit', 'decimal'].includes(action)
+                    ? 'num'
+                    : 'func';
             return (
               <button
-                key={key}
-                className="calculator__btn calculator__btn--sci"
-                disabled={action === 'mem' && ['clear', 'recall'].includes(value) && calc.mem == null}
-                aria-pressed={action === 'toggleInv' ? invMode : undefined}
-                onClick={() => onAction(action, value)}
+                key={label}
+                title={title}
+                className={'calculator__btn calculator__btn--' + kind}
+                onClick={() => onAction(action, value ?? label)}
               >
-                {text}
+                {label}
               </button>
             );
           })}
         </div>
-      )}
-      <div className="calculator__keypad calculator__keypad--basic">
-        {basic.map(([action, label, title, value]) => {
-          const kind =
-            action === 'operator'
-              ? 'op'
-              : action === 'equals'
-                ? 'eq'
-                : ['digit', 'decimal'].includes(action)
-                  ? 'num'
-                  : 'func';
-          return (
-            <button
-              key={label}
-              title={title}
-              className={'calculator__btn calculator__btn--' + kind}
-              disabled={
-                (action === 'ans' && calc.ans == null) ||
-                (action === 'temp' && value === 'recall' && calc.temp == null)
-              }
-              onClick={() => onAction(action, value ?? label)}
-            >
-              {label}
-            </button>
-          );
-        })}
       </div>
-    </div>
+    </>
   );
 }
