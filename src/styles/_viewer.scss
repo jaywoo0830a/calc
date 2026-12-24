@@ -1,13 +1,14 @@
+@use 'sass:color';
+@use 'dock';
 @use 'variables' as *;
 
 .viewer {
-  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
   &--fullscreen {
     position: fixed;
     inset: 0;
     z-index: $z-fullscreen;
     background: $c-page;
-    padding: env(safe-area-inset-top, 0px) 0 calc(4rem + env(safe-area-inset-bottom, 0px));
+    @include dock.fullscreen-padding;
     .reader {
       border: 0;
       border-radius: 0;
@@ -188,12 +189,8 @@
 
   // ---- 좌하단 플로팅 문제 버튼 (✂️/🕘와 같은 스타일) ----------
   &__problems-fab {
-    position: fixed;
-    left: calc($sp-4 + (2.5rem + $sp-1) * 2); // ✂️(1rem) + 🕘(2.75rem) 다음
-    bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-    z-index: 450;
-    width: 2.5rem;
-    height: 2.5rem;
+    @include dock.slot(2);
+    @include dock.button-size;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -228,12 +225,9 @@
   }
 
   &__problems-panel {
-    position: fixed;
-    left: calc($sp-4 + (2.5rem + $sp-1) * 2); // 📋 버튼과 왼쪽 정렬
-    bottom: calc($sp-4 + 2.5rem + $sp-2 + env(safe-area-inset-bottom, 0px)); // 버튼 위
+    --dock-slot: 2;
+    @include dock.panel(24rem, 60vh);
     z-index: $z-fullscreen;
-    width: min(24rem, calc(100vw - 8rem)); // 버튼 왼쪽 기준 우측 여백 확보
-    max-height: 60vh;
     display: flex;
     flex-direction: column;
     background: $c-page;
@@ -482,14 +476,14 @@
   &__problem-solve {
     color: $c-equals;
     &:hover {
-      color: darken($c-equals, 10%);
+      color: color.adjust($c-equals, $lightness: -10%, $space: hsl);
     }
   }
 
   &__problem-wrong {
     color: $c-error;
     &:hover {
-      color: darken($c-error, 10%);
+      color: color.adjust($c-error, $lightness: -10%, $space: hsl);
     }
   }
 
@@ -562,21 +556,6 @@
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@media (max-width: 767px) {
-  .viewer {
-    &__problems-fab {
-      bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px)); // ✂️/🕘와 같은 높이
-    }
-
-    &__problems-panel {
-      left: $sp-4;
-      right: $sp-4;
-      width: auto;
-      bottom: calc($sp-2 + 2.5rem + $sp-2 + env(safe-area-inset-bottom, 0px)); // 버튼 행 위, 전체 폭
-    }
   }
 }
 

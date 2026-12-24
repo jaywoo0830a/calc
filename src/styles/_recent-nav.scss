@@ -1,3 +1,4 @@
+@use 'dock';
 @use 'variables' as *;
 
 // ============================================================
@@ -5,17 +6,13 @@
 // ============================================================
 
 .recent-nav {
-  position: fixed;
-  left: calc($sp-4 + 2.5rem + $sp-1); // ✂️(1rem, 2.5rem 원) 옆
-  bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-  z-index: 450;
+  @include dock.slot(1);
 
   &__btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    @include dock.button-size;
     padding: 0;
     border: $border-thin solid rgba(212, 201, 181, 0.55);
     border-radius: 50%;
@@ -46,11 +43,7 @@
 
   // ---- 오버레이 패널 ----
   &__panel {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 0.5rem);
-    width: 16rem;
-    max-height: 20rem;
+    @include dock.panel(16rem, 20rem);
     display: flex;
     flex-direction: column;
     background: rgba(255, 254, 247, 0.97);
@@ -184,11 +177,4 @@
 @keyframes recentNavIn {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-// ---- Mobile: 하단 PDF 네비의 왼쪽 자리(✂️/🕘 전용)에 맞추기 ----
-@media (max-width: 767px) {
-  .recent-nav {
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
-  }
 }

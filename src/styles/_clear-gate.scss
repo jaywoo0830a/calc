@@ -1,3 +1,4 @@
+@use 'sass:color';
 @use 'variables' as *;
 
 // ============================================================
@@ -91,7 +92,7 @@
     cursor: pointer;
     transition: all $transition-fast;
 
-    &:hover { background: darken($c-error, 8%); }
+    &:hover { background: color.adjust($c-error, $lightness: -8%, $space: hsl); }
     &:active { transform: scale(0.97); }
     &:disabled { opacity: 0.5; cursor: default; }
 

@@ -8,10 +8,6 @@ $guide-color: $c-rule;
 // ============================================================
 
 .concepts {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
   gap: $sp-3;
 
   &__head,
@@ -564,7 +560,8 @@ $guide-color: $c-rule;
     display: flex;
     flex-direction: column;
     gap: $sp-2;
-    padding: $sp-2 $sp-3;
+    padding-block: calc(var(--safe-top) + #{$sp-2}) calc(var(--safe-bottom) + #{$sp-2});
+    padding-inline: calc(var(--safe-left) + #{$sp-3}) calc(var(--safe-right) + #{$sp-3});
   }
 
   &__fullscreen-bar {

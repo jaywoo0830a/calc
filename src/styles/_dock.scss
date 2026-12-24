@@ -1,0 +1,34 @@
+@use 'variables' as *;
+
+// The six study tools are separate portals. Their offsets share the same row
+// even when a portal moves from body into a native fullscreen element.
+@mixin slot($index) {
+  --dock-slot: #{$index};
+  position: fixed;
+  left: calc(var(--dock-start) + var(--dock-step) * var(--dock-slot));
+  bottom: var(--dock-bottom);
+  z-index: 450;
+}
+
+@mixin button-size {
+  inline-size: var(--dock-size);
+  block-size: var(--dock-size);
+}
+
+// Clamp a popover to the visible viewport rather than its small trigger.
+@mixin panel($width, $height) {
+  position: fixed;
+  --panel-width: min(#{$width}, var(--dock-available));
+  width: var(--panel-width);
+  left: min(
+    calc(var(--dock-start) + var(--dock-step) * var(--dock-slot)),
+    calc(100% - var(--dock-end) - var(--panel-width))
+  );
+  bottom: var(--dock-clearance);
+  max-height: min(#{$height}, var(--app-height) - var(--dock-clearance) - var(--safe-top) - #{$sp-2});
+}
+
+@mixin fullscreen-padding($gap: 0px) {
+  padding: calc(var(--safe-top) + #{$gap}) calc(var(--safe-right) + #{$gap}) var(--dock-clearance)
+    calc(var(--safe-left) + #{$gap});
+}

@@ -1,3 +1,4 @@
+@use 'dock';
 @use 'variables' as *;
 
 // ============================================================
@@ -6,17 +7,13 @@
 // ============================================================
 
 .random-picker {
-  position: fixed;
-  left: calc($sp-4 + (2.5rem + $sp-1) * 5); // ✂️ + 🕘 + 📋 + ⚡30초 + ⏱10분 다음
-  bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-  z-index: 450;
+  @include dock.slot(5);
 
   &__btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    @include dock.button-size;
     padding: 0;
     border: $border-thin solid rgba(212, 201, 181, 0.55);
     border-radius: 50%;
@@ -46,11 +43,7 @@
   }
 
   &__panel {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 0.5rem);
-    width: 17rem;
-    max-height: 24rem;
+    @include dock.panel(17rem, 24rem);
     display: flex;
     flex-direction: column;
     background: rgba(255, 254, 247, 0.97);
@@ -180,11 +173,4 @@
 @keyframes randomPickerIn {
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-// ---- Mobile: 하단 플로팅 버튼들과 같은 높이 ----
-@media (max-width: 767px) {
-  .random-picker {
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
-  }
 }

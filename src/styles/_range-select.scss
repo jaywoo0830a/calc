@@ -1,3 +1,4 @@
+@use 'dock';
 @use 'variables' as *;
 
 // ============================================================
@@ -5,10 +6,7 @@
 // ============================================================
 
 .range-select {
-  position: fixed;
-  left: $sp-4;
-  bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-  z-index: 450;
+  @include dock.slot(0);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -19,8 +17,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    @include dock.button-size;
     padding: 0;
     border: $border-thin solid rgba(212, 201, 181, 0.55);
     border-radius: 50%;
@@ -260,12 +257,5 @@ html.range-aiming {
   }
   :is(.app-nav, .reader__bar, .pdf-annotator__toolbar, .pdf-annotator__nav) {
     cursor: default;
-  }
-}
-
-// ---- Mobile: 하단 PDF 네비의 왼쪽 자리(✂️/🕘 전용)에 맞추기 ----
-@media (max-width: 767px) {
-  .range-select {
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
   }
 }

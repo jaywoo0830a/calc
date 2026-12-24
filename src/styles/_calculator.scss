@@ -355,10 +355,6 @@
       grid-template-columns: minmax(0, 1fr) minmax(16rem, 28%);
     }
   }
-  // Keep the last keypad row clear of the shared text-selection dock.
-  @media (max-width: 63.99rem) {
-    padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
-  }
   @media (min-width: 64rem) and (max-width: 81rem) {
     &--sci .calculator__layout.with-history {
       padding-inline: 1.25rem;
@@ -466,5 +462,16 @@
     &__result {
       font-size: 2rem;
     }
+  }
+  @media (max-height: 37rem) {
+    &__layout {
+      padding-block: 0;
+      --calc-gap: 0.25rem;
+    }
+    &__main, &__display { padding-block: $sp-1; }
+    &__keypad--basic {
+      grid-template-rows: repeat(5, minmax(2.5rem, 1fr));
+    }
+    &__toolbar :is(button, select), &__shortcuts button { min-height: 2rem; }
   }
 }

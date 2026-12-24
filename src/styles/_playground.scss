@@ -1,10 +1,7 @@
+@use 'dock';
 @use 'variables' as *;
 
 .playground {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
   gap: $sp-2;
 
   // ── Toggle bar: collapse buttons (always visible) ─────
@@ -255,7 +252,7 @@
     position: fixed;
     inset: 0;
     z-index: $z-fullscreen;
-    padding: $sp-2;
+    @include dock.fullscreen-padding($sp-2);
     background: $c-paper;
     height: auto;
   }
@@ -263,7 +260,6 @@
     font-size: 0.88rem;
     min-height: 2.15rem;
   }
-  padding-bottom: calc(2.8rem + env(safe-area-inset-bottom, 0px));
 }
 
 .studio {
@@ -554,7 +550,6 @@
 @media (max-height: 520px) {
   .playground {
     gap: 2px;
-    padding-bottom: 2rem;
   }
   .playground .app-nav {
     margin-bottom: 0;

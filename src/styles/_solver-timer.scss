@@ -1,3 +1,5 @@
+@use 'sass:color';
+@use 'dock';
 @use 'variables' as *;
 
 // ============================================================
@@ -6,17 +8,13 @@
 // ============================================================
 
 .solver-timer {
-  position: fixed;
-  left: calc($sp-4 + (2.5rem + $sp-1) * 4); // ✂️ + 🕘 + 📋 + ⚡30초 다음 (10분 타이머)
-  bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-  z-index: 450;
-  width: 2.5rem;
-  height: 2.5rem;
+  @include dock.slot(4);
+  @include dock.button-size;
   animation: solverTimerIn 0.2s ease;
 
   // ⚡ 30초 타이머 — 10분 타이머 왼쪽 슬롯
   &--quick {
-    left: calc($sp-4 + (2.5rem + $sp-1) * 3); // ✂️ + 🕘 + 📋 다음
+    --dock-slot: 3;
 
     .solver-timer__icon {
       font-size: 0.7rem;
@@ -175,14 +173,14 @@
     cursor: pointer;
     transition: all $transition-fast;
 
-    &:hover { background: darken($c-error, 8%); }
+    &:hover { background: color.adjust($c-error, $lightness: -8%, $space: hsl); }
     &:active { transform: scale(0.96); }
 
     // +5분 연장 버튼 (한 번만 가능)
     &--extend {
       background: $c-accent;
 
-      &:hover { background: darken($c-accent, 8%); }
+      &:hover { background: color.adjust($c-accent, $lightness: -8%, $space: hsl); }
     }
   }
 }
@@ -211,11 +209,4 @@
 @keyframes solverTimerIconPulse {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.15); }
-}
-
-// ---- Mobile: 하단 플로팅 버튼들과 같은 높이 ----
-@media (max-width: 767px) {
-  .solver-timer {
-    bottom: calc($sp-2 + env(safe-area-inset-bottom, 0px));
-  }
 }
