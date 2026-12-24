@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { build, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createReadStream, statSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
@@ -39,8 +39,59 @@ function serveScanicMlRaw() {
   };
 }
 
+// A single classic script lets the opaque-origin sandbox load its dependencies
+// without granting access to the app's DOM, storage or module graph.
+function sceneRuntime() {
+  const id = 'virtual:scene-runtime';
+  const entry = join(rootDir, 'src/studio/runtime.js');
+  let dev = false,
+    bundle;
+  async function compile() {
+    const result = await build({
+      configFile: false,
+      publicDir: false,
+      logLevel: 'error',
+      build: {
+        write: false,
+        target: 'es2020',
+        lib: { entry, formats: ['iife'], name: 'SceneRuntime' },
+      },
+    });
+    return [result].flat()[0].output.find((file) => file.type === 'chunk').code;
+  }
+  return {
+    name: 'scene-runtime',
+    resolveId(source) {
+      if (source === id) return '\0' + id;
+    },
+    async load(source) {
+      if (source !== '\0' + id) return;
+      if (dev) return 'export default "/scene-runtime.js"';
+      const ref = this.emitFile({ type: 'asset', name: 'scene-runtime.js', source: await compile() });
+      return 'export default import.meta.ROLLUP_FILE_URL_' + ref;
+    },
+    configureServer(server) {
+      dev = true;
+      server.watcher.on('change', (file) => {
+        if (file === entry || file.endsWith('/sceneState.js') || file.endsWith('/OrbitControls.js')) bundle = null;
+      });
+      server.middlewares.use('/scene-runtime.js', async (_req, res, next) => {
+        try {
+          bundle ??= compile();
+          res.setHeader('Content-Type', 'application/javascript');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(await bundle);
+        } catch (error) {
+          bundle = null;
+          next(error);
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [serveScanicMlRaw(), react()],
+  plugins: [sceneRuntime(), serveScanicMlRaw(), react()],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

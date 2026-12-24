@@ -15,110 +15,23 @@
   }
 
   &__toggle-btn {
-    padding: $sp-1 $sp-3;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: $c-page;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-page-dark;
-        color: $c-ink;
-      }
-    }
-
-    &--active {
-      background: $c-accent;
-      color: $c-ink-inverse;
-      border-color: $c-accent;
-    }
+    margin-left: auto;
+    padding: 0 $sp-3;
+    font-size: 1.1rem;
   }
-
-  // ── 에디터 전용 레이아웃 — 캔버스는 ⛶ 전체화면 / ▶ Render 오버레이에서만 ──
-  &__editor-pane {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-  }
-
-  &__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: $sp-1 $sp-3;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-ink-soft;
-    flex-shrink: 0;
-  }
-
-  &__render-btn {
-    padding: $sp-1 $sp-2;
-    border: none;
-    border-radius: $radius-md;
-    background: $c-equals;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    font-weight: $fw-bold;
-    cursor: pointer;
-    transition: all $transition-fast;
-    @media (hover: hover) { &:hover { background: $c-equals-hover; } }
-    &:active { transform: scale(0.96); }
-  }
-
   &__editor {
     flex: 1;
-    min-height: 8rem;           // mobile: 최소 높이 확보
+    min-height: 8rem; // mobile: 최소 높이 확보
     border: $border-thin solid $c-rule;
     border-radius: $radius-md;
     overflow: hidden;
     background: $c-paper;
 
     @media (min-width: $bp-sm) {
-      min-height: 0;            // 태블릿+: 화면을 꽉 채움
+      min-height: 0; // 태블릿+: 화면을 꽉 채움
     }
   }
 
-  &__error {
-    padding: $sp-2 $sp-3;
-    background: $c-error-light;
-    color: $c-error;
-    border: $border-thin solid $c-error;
-    border-radius: $radius-md;
-    font-size: $fs-step--2;
-    font-family: monospace;
-    flex-shrink: 0;
-    max-height: 4rem;
-    overflow-y: auto;
-  }
-
-  &__preview-pane {
-    flex: 1;
-    min-width: 0;
-    min-height: 12rem;          // mobile: 최소 높이 확보
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    overflow: hidden;
-    background: $c-paper;
-  }
-
-  &__canvas {
-    width: 100%;
-    height: 100%;
-  }
-
-  // ── 모드 전환 버튼 (🎨 Canvas / 📝 Practice) ────────────
   &__mode-btn {
     padding: $sp-1 $sp-3;
     border: $border-thin solid $c-rule;
@@ -174,7 +87,10 @@
     font-family: $ff;
     font-size: $fs-step--2;
 
-    &:focus { border-color: $c-accent; outline: none; }
+    &:focus {
+      border-color: $c-accent;
+      outline: none;
+    }
   }
 
   &__practice-select {
@@ -201,10 +117,16 @@
     transition: all $transition-fast;
 
     @media (hover: hover) {
-      &:hover:not(:disabled) { background: $c-page-dark; color: $c-ink; }
+      &:hover:not(:disabled) {
+        background: $c-page-dark;
+        color: $c-ink;
+      }
     }
 
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
     &--test {
       border-color: $c-accent;
@@ -243,7 +165,9 @@
     color: #3d5a40;
     margin-bottom: $sp-2;
 
-    &--fail { color: $c-error; }
+    &--fail {
+      color: $c-error;
+    }
   }
 
   // 실제 vitest 터미널 콘솔 (그대로 출력)
@@ -271,8 +195,12 @@
     padding: $sp-1 0;
     border-bottom: $border-thin solid $c-rule-light;
 
-    &--passed { color: #3d5a40; }
-    &--failed { color: $c-error; }
+    &--passed {
+      color: #3d5a40;
+    }
+    &--failed {
+      color: $c-error;
+    }
   }
 
   &__test-mark {
@@ -327,133 +255,344 @@
     position: fixed;
     inset: 0;
     z-index: $z-fullscreen;
+    padding: $sp-2;
     background: $c-paper;
-    padding: $sp-3;
-    height: auto;             // inset으로만 크기 결정 (height:100% 재정의 → 스크롤바 방지)
-
-    .playground__toggle-bar {
-      display: none;
-    }
-
-    // ── 코드가 주인공 — 에디터/프랙티스 패널이 화면 전체를 채움 ──
-    .playground__editor-pane {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .playground__practice {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .playground__practice-results {
-      max-height: 35%;        // 결과는 부수적 — 코드보다 작게
-    }
-
-    // ── 결과는 부수적 — 하단 독 스트립 (▶ Render로 열기, 독의 ✕로 닫기) ──
-    .playground__preview-pane {
-      position: relative;     // 독 닫기 버튼 앵커
-      flex: none;
-      height: min(38vh, 20rem);
-      border: none;
-      border-radius: 0;
-      border-top: $border-thin solid $c-rule;
-      background: $c-page;
-    }
+    height: auto;
   }
+  .playground__mode-btn {
+    font-size: 0.88rem;
+    min-height: 2.15rem;
+  }
+  padding-bottom: calc(2.8rem + env(safe-area-inset-bottom, 0px));
+}
 
-  // 독 닫기 버튼 (전체화면 하단 독 우상단)
-  &__dock-close {
+.studio {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: $c-page;
+  border: 1px solid $c-rule;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  font-size: 0.875rem;
+  &[hidden] {
+    display: none;
+  }
+  button,
+  select {
+    color: $c-ink-soft;
+    border-radius: $radius-md;
+    padding: 0 0.65rem;
+    min-height: 2.1rem;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled),
+  button[aria-pressed='true'],
+  button[aria-expanded='true'] {
+    background: $c-accent-soft;
+    color: $c-accent;
+  }
+  button:disabled,
+  select:disabled {
+    opacity: 0.45;
+  }
+  button:focus-visible,
+  select:focus-visible,
+  &__divider:focus-visible {
+    outline: 2px solid $c-link;
+    outline-offset: -2px;
+  }
+  &__bar,
+  &__tools,
+  &__dock,
+  &__tabs {
+    display: flex;
+    gap: $sp-1;
+    align-items: center;
+    flex: none;
+  }
+  &__bar {
+    padding: $sp-2 $sp-3;
+    gap: $sp-3;
+    border-bottom: 1px solid $c-rule;
+  }
+  &__tabs {
+    border: 1px solid $c-rule;
+    border-radius: $radius-md;
+    background: $c-paper;
+    gap: 0;
+  }
+  &__tabs button[aria-pressed='true'] {
+    color: $c-ink-inverse;
+    background: $c-accent;
+  }
+  &__save {
+    margin-left: auto;
+    color: $c-ink-soft;
+    font-size: 0.79rem;
+  }
+  .studio__run {
+    background: $c-equals;
+    color: white;
+    min-width: 5rem;
+    font-weight: 600;
+  }
+  .studio__run:hover:not(:disabled) {
+    background: $c-equals-hover;
+    color: white;
+  }
+  &__work {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  &__code,
+  &__preview {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .is-Split .studio__code {
+    flex: 0 0 calc(var(--split) - 5px);
+  }
+  .is-Code .studio__preview,
+  .is-Preview .studio__code,
+  .is-Controls .studio__code {
     position: absolute;
-    top: $sp-2;
-    right: $sp-2;
-    z-index: 2;
-    width: 2rem;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  &__tools {
+    height: 2.85rem;
+    border-bottom: 1px solid $c-rule;
+    padding: 0 $sp-2;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  &__tools strong {
+    margin-left: $sp-2;
+  }
+  &__tools span {
+    color: $c-ink-soft;
+    font-size: 0.8rem;
+    margin-left: $sp-1;
+  }
+  &__tools select {
+    font: inherit;
+    border: 1px solid $c-rule;
+    background: $c-page;
+    min-width: 5rem;
+    max-width: 9rem;
+    padding-inline: 0.35rem;
+  }
+  &__tools button:last-child {
+    margin-left: auto;
+  }
+  &__tools button[aria-label] {
+    font-size: 1.25rem;
+  }
+  &__editor,
+  &__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: $c-paper;
+  }
+  &__stage iframe,
+  &__notice {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  &__notice {
+    display: grid;
+    place-items: center;
+    background: $c-paper;
+    color: $c-ink-soft;
+    text-align: center;
+    padding: $sp-3;
+  }
+  &__divider {
+    width: 10px;
+    display: grid;
+    place-items: center;
+    cursor: col-resize;
+    touch-action: none;
+    border-inline: 1px solid $c-rule;
+  }
+  &__divider:before {
+    content: '';
     height: 2rem;
+    width: 2px;
+    background: $c-ink-faint;
+    border-radius: 1rem;
+  }
+  &__divider:hover {
+    background: $c-accent-soft;
+  }
+  &__dock {
+    border-top: 1px solid $c-rule;
+    padding: $sp-1 $sp-2;
+  }
+  &__status {
+    margin-left: auto;
+    font-size: 0.8rem;
+    padding-right: $sp-2;
+    color: $c-ink-soft;
+  }
+  &__status::before {
+    display: inline-block;
+    content: '';
     border-radius: 50%;
-    border: $border-thin solid $c-rule;
-    background: rgba(255, 254, 247, 0.9);
-    color: $c-ink;
-    font-size: $fs-step--1;
-    cursor: pointer;
-    box-shadow: $shadow-sm;
-    transition: background $transition-fast;
-
-    &:hover {
-      background: $c-page;
-    }
+    width: 0.5rem;
+    height: 0.5rem;
+    background: $c-ink-faint;
+    margin-right: 0.4rem;
   }
-
-  // ▶ Render 결과 — 화면 중앙 정사각형 오버레이 (코드 위, 결과에만 집중)
-  &--render-overlay {
-    .playground__preview-pane {
-      position: fixed;
-      inset: 0;
-      z-index: 2050;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(44, 36, 22, 0.5);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      border: none;
-      border-radius: 0;
-    }
-
-    .playground__canvas {
-      width: min(80vmin, 42rem);
-      height: min(80vmin, 42rem);
-      margin: 0;
-      background: $c-paper;
-      border-radius: $radius-lg;
-      overflow: hidden;
-      box-shadow: $shadow-xl;
-    }
+  .is-Ready::before {
+    background: $c-equals;
   }
-
-  &__render-overlay-close {
-    position: fixed;
-    top: $sp-3;
-    right: $sp-3;
-    z-index: 2051;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: $border-thin solid rgba(212, 201, 181, 0.6);
-    background: rgba(255, 254, 247, 0.85);
-    color: $c-ink;
-    font-size: 1rem;
-    cursor: pointer;
-    box-shadow: $shadow-md;
-    transition: background $transition-fast;
-
-    &:hover {
-      background: $c-page;
-    }
+  .is-Error::before {
+    background: #b5433a;
   }
-
-  // 전체화면 툴바 액션 묶음 (▶ Render + ✕ Exit — 플로팅 바 없이 인라인)
-  &__toolbar-actions {
+  &__drawer {
+    padding: $sp-3 $sp-4;
+    border-top: 1px solid $c-rule;
+    max-height: 28%;
+    overflow: auto;
+    background: $c-paper;
+  }
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: $sp-2 $sp-5;
+  }
+  &__fields label {
     display: flex;
     align-items: center;
     gap: $sp-2;
+    min-height: 2.1rem;
   }
-
-  // ==========================================================
-  // Responsive — Tablet (≥ 480px): side-by-side
-  // ==========================================================
-  @media (min-width: $bp-sm) {
-    gap: $sp-3;
-
-    &__toolbar {
-      font-size: $fs-step--1;
+  &__fields span {
+    min-width: 5rem;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+  }
+  &__fields input {
+    min-width: 0;
+    accent-color: $c-equals;
+  }
+  &__fields input[type='range'] {
+    flex: 1;
+  }
+  &__fields output {
+    min-width: 3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  &__fields button {
+    justify-self: start;
+    border: 1px solid $c-rule;
+    background: $c-page;
+  }
+  &__logs {
+    font-family: monospace;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  &__clear {
+    float: right;
+  }
+  &__log button {
+    color: $c-link;
+    text-decoration: underline;
+  }
+  .is-error {
+    color: #9e332a;
+  }
+  .is-warn {
+    color: #89510c;
+  }
+  @media (max-width: 760px), (max-height: 520px) {
+    font-size: 0.82rem;
+    &__bar,
+    &__dock,
+    &__tools {
+      padding: $sp-1;
+      gap: 2px;
+    }
+    button {
+      padding-inline: 0.45rem;
+    }
+    &__save {
+      display: none;
+    }
+    .studio__run {
+      margin-left: auto;
+      min-width: 3.7rem;
+    }
+    &__tools select {
+      width: 7rem;
+    }
+    &__drawer {
+      max-height: 37%;
+      padding: $sp-2;
+    }
+    &__status {
+      padding-right: 0;
     }
   }
+}
+@media (max-height: 520px) {
+  .playground {
+    gap: 2px;
+    padding-bottom: 2rem;
+  }
+  .playground .app-nav {
+    margin-bottom: 0;
+  }
+  .studio__tools {
+    height: 2.3rem;
+  }
+}
 
-  // ==========================================================
-  // Responsive — Desktop (≥ 1024px)
-  // ==========================================================
-  @media (min-width: $bp-lg) {
-    gap: $sp-4;
+// A split pane can be narrow even when the window is wide.
+.studio__preview {
+  container-type: inline-size;
+}
+@container (max-width: 23rem) {
+  .studio .studio__tools {
+    padding: 0 3px;
+    gap: 1px;
+    font-size: 0.8rem;
+    button {
+      padding-inline: 5px;
+    }
+    select {
+      min-width: 0;
+      flex: 1;
+      max-width: 8.5rem;
+      padding-inline: 2px;
+    }
+  }
+}
+@container (max-width: 16rem) {
+  .studio .studio__tools {
+    display: grid;
+    height: auto;
+    grid-template-columns: repeat(4, 1fr);
+    select {
+      grid-column: 1/-1;
+      width: 100%;
+      max-width: none;
+    }
   }
 }
