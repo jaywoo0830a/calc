@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { subscribeRangeSelect } from '../lib/rangeSelectState.js';
+import { getRangeSelectState, subscribeRangeSelect } from '../lib/rangeSelectState.js';
 import { IS_TOUCH_PRIMARY } from '../lib/device.js';
 import { useIsMobileMedia } from '../hooks/useIsMobileMedia.js';
 import { useVisualViewportKb, kbLiftStyleOf } from '../hooks/useVisualViewportKb.js';
@@ -29,8 +29,7 @@ export default function PdfAnnotator({ url, filePath, initialPage, initialScroll
   const [imageChoice, setImageChoice] = useState(null); // 📷/🖼️ 선택 팝업 위치 { px, py }
   const [conceptCapture, setConceptCapture] = useState(null); // 캡처 바 위치 { pageNumber, px, py }
   // ✂️ Selecting(전역) 활성 여부 — 활성이면 PDF 텍스트 레이어를 켜서 선택 가능
-  const [rangeActive, setRangeActive] = useState(false);
-  useEffect(() => subscribeRangeSelect((s) => setRangeActive(!!s.active)), []);
+  const { active: rangeActive } = useSyncExternalStore(subscribeRangeSelect, getRangeSelectState);
 
   // 모바일(≤767px) 여부 — 풀스크린 유도 / 비풀스크린 최소 크롬용
   const isMobile = useIsMobileMedia();

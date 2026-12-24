@@ -115,14 +115,12 @@ export default function Calculator() {
       flash('Expression is too long');
       return;
     }
-    setFormula(next);
+    // Commit the edit and selection together before the next key or focus change.
+    el.setRangeText(text, start, end, 'end');
     const caret = start + text.length - offset;
-    requestAnimationFrame(() => {
-      if (el.isConnected) {
-        el.focus();
-        el.setSelectionRange(caret, caret);
-      }
-    });
+    el.setSelectionRange(caret, caret);
+    el.focus({ preventScroll: true });
+    setFormula(next);
   }
   function changeAngle() {
     calc.setDegrees((d) => !d);

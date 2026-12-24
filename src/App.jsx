@@ -11,7 +11,6 @@ import Concepts from './pages/Concepts.jsx';
 import Summaries from './pages/Summaries.jsx';
 import {lazy, Suspense} from 'react';
 import TexTutorial from './pages/TexTutorial.jsx';
-import CustomCursor from './components/CustomCursor.jsx';
 import WordLookup from './components/WordLookup.jsx';
 import RangeSelect from './components/RangeSelect.jsx';
 import RecentNav from './components/RecentNav.jsx';
@@ -21,7 +20,6 @@ const ToKaTeX = lazy(()=>import('./pages/ToKaTeX.jsx'));
 export default function App() {
   return (
     <BrowserRouter>
-      <CustomCursor />
       <WordLookup />
       <RangeSelect />
       <RecentNav />

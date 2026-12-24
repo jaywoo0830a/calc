@@ -12,11 +12,6 @@
   padding: 0;
 }
 
-// Hide native cursor — custom cursor rendered via JS
-* {
-  cursor: none !important;
-}
-
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;

@@ -29,7 +29,7 @@ const EXCLUDE_SELECTOR = [
   '.pdf-annotator__toolbar',
   '.pdf-annotator__nav',
   '.app-nav',
-  '.viewer__controls',
+  '.reader__bar',
   '.range-select',                     // ✂️ 도크 자체
   '.recent-nav',                       // 🕘 히스토리 버튼/패널
 ].join(', ');
@@ -133,7 +133,14 @@ export default function RangeSelect() {
     if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
   }, []);
 
-  // Selecting 상태를 CustomCursor 등에 공유 — active면 타깃 커서 표시
+  useEffect(() => {
+    if (!active || selection) return;
+    const root = document.documentElement;
+    root.classList.add('range-aiming');
+    return () => root.classList.remove('range-aiming');
+  }, [active, selection]);
+
+  // PDF text selection must also work when the document opens after activation.
   useEffect(() => {
     setRangeSelectState({ active, step: active ? step : 0 });
   }, [active, step]);
@@ -190,8 +197,9 @@ export default function RangeSelect() {
 
   // ── 데스크톱: 드래그로 범위 선택 ──
   useEffect(() => {
-    if (!active || IS_TOUCH_PRIMARY || selection) return;
+    if (!active || selection) return;
     const onMouseUp = (e) => {
+      if (e.button !== 0 || e.sourceCapabilities?.firesTouchEvents) return;
       const t = e.target;
       if (!t || !t.closest) return;
       if (t.closest(EXCLUDE_SELECTOR)) return;
@@ -209,8 +217,10 @@ export default function RangeSelect() {
 
   // ── 터치: 시작점·끝점 두 번 탭 (Android AI 팝업과 안 겹치도록 capture 차단) ──
   useEffect(() => {
-    if (!active || !IS_TOUCH_PRIMARY || selection) return;
+    if (!active || selection) return;
     const onTap = (e) => {
+      // A click carries viewport coordinates and is suppressed on scroll/cancel.
+      if (e.pointerType ? e.pointerType !== 'touch' : !IS_TOUCH_PRIMARY) return;
       const t = e.target;
       if (!t || !t.closest) return;
       if (t.closest(EXCLUDE_SELECTOR)) return;
@@ -248,10 +258,8 @@ export default function RangeSelect() {
       finishWithRange(range);
     };
     document.addEventListener('click', onTap, true);
-    document.addEventListener('touchstart', onTap, true);
     return () => {
       document.removeEventListener('click', onTap, true);
-      document.removeEventListener('touchstart', onTap, true);
     };
   }, [active, step, selection, flashNotice, finishWithRange, resetStart]);
 
@@ -289,7 +297,7 @@ export default function RangeSelect() {
       )}
 
       {/* 시작점 마커 — 터치 지점 표시 + 탭하면 재탭 */}
-      {IS_TOUCH_PRIMARY && startPoint && step === 1 && (
+      {startPoint && step === 1 && (
         <button
           className="range-select__marker"
           style={{ left: startPoint.x, top: startPoint.y }}

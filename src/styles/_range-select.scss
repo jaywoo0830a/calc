@@ -240,10 +240,27 @@
   50%      { box-shadow: 0 0 0 6px rgba(92, 61, 46, 0); }
 }
 
-// RangeSelect armed 시 타깃 커서 링 펄스
-@keyframes rangeCursorPulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1);    opacity: 0.95; }
-  50%      { transform: translate(-50%, -50%) scale(1.15); opacity: 0.65; }
+// Native cursor hotspot stays aligned even during scroll, drag and fullscreen.
+html.range-aiming {
+  --range-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%233d5a80' stroke-width='1.5'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M16 0v9m0 14v9M0 16h9m14 0h9'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%233d5a80' stroke='white'/%3E%3C/svg%3E") 16 16, crosshair;
+
+  @media (forced-colors: active) {
+    --range-cursor: crosshair;
+  }
+
+  .app-page,
+  .viewer__content,
+  .pdf-annotator__page-wrapper .react-pdf__Page,
+  .react-pdf__Page__textContent :is(span, br) {
+    cursor: var(--range-cursor);
+  }
+
+  :is(input, textarea, [contenteditable="true"], .cm-content) {
+    cursor: auto;
+  }
+  :is(.app-nav, .reader__bar, .pdf-annotator__toolbar, .pdf-annotator__nav) {
+    cursor: default;
+  }
 }
 
 // ---- Mobile: 하단 PDF 네비의 왼쪽 자리(✂️/🕘 전용)에 맞추기 ----
