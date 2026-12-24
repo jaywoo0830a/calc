@@ -12,7 +12,7 @@ import ViewerProblems from '../viewer/ViewerProblems.jsx';
 import ViewerSidebars from '../viewer/ViewerSidebars.jsx';
 import useReadingView from '../viewer/useReadingView.js';
 import useViewerNavigation from '../viewer/useViewerNavigation.js';
-import 'katex/contrib/auto-render';
+import MarkdownContent from '../viewer/MarkdownContent.jsx';
 import 'katex/contrib/copy-tex';
 import 'katex/dist/katex.min.css';
 import 'highlight.js/styles/github.css';
@@ -146,11 +146,7 @@ export default function Viewer() {
               }}
             />
           ) : rendered ? (
-            <div
-              className="viewer__content markdown-body"
-              dangerouslySetInnerHTML={{ __html: rendered }}
-              onClick={handleContentClick}
-            />
+            <MarkdownContent key={selectedPath} html={rendered} onClick={handleContentClick} />
           ) : null}
         </div>
         {loading && (

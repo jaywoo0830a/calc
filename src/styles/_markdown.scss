@@ -192,30 +192,157 @@
     margin-inline-end: $sp-2;
   }
 
-  // ---- KaTeX / Math — hidden-scrollbar overflow ---------
-  .katex-display {
-    display: block;
-    margin: $sp-4 0;
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;                // Firefox: 스크롤바 숨김
-    -ms-overflow-style: none;             // IE/Edge
+}
 
-    &::-webkit-scrollbar {
-      display: none;                      // Chrome/Safari: 스크롤바 트랙 숨김
+.md-math {
+  font-size: 1.05em;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: nowrap;
+  &--display {
+    font-size: 1.1em;
+  }
+  &__ink {
+    display: inline-block;
+    width: max-content;
+    letter-spacing: normal;
+    white-space: nowrap;
+    .katex {
+      font-size: 1em;
+    }
+    .katex-display {
+      margin: 0;
+    }
+    .katex-display:has(.katex-tag) {
+      padding-inline: 3em;
+    }
+    .katex-display .katex-tag {
+      right: -3em;
     }
   }
-
-  .katex {
-    font-size: 1.1em;
+  &--display,
+  &--line {
+    display: flex;
+    align-items: center;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
-      display: none;
+    margin: $sp-4 0;
+    gap: $sp-1;
+    .md-math__window {
+      flex: 1;
+      min-width: 0;
+      padding-block: 0.3em;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: $c-ink-faint transparent;
+      .md-math__ink {
+        display: block;
+        margin-inline: auto;
+      }
+      &.has-left {
+        --start: transparent;
+      }
+      &.has-right {
+        --end: transparent;
+      }
+      &.has-left,
+      &.has-right {
+        mask-image: linear-gradient(
+          to right,
+          var(--start, black),
+          black 1.1rem,
+          black calc(100% - 1.1rem),
+          var(--end, black)
+        );
+      }
     }
+  }
+  &__open:not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid $c-rule;
+    color: $c-accent;
+    border-radius: $radius-md;
+    background: $c-paper;
+    cursor: zoom-in;
+  }
+}
+
+.formula-dialog {
+  position: fixed;
+  margin: auto;
+  padding: 0;
+  color: $c-ink;
+  background: $c-page;
+  border: 1px solid $c-rule;
+  border-radius: $radius-lg;
+  width: min(94vw, 68rem);
+  height: min(80dvh, 40rem);
+  &::backdrop {
+    background: rgba(25, 19, 12, 0.52);
+  }
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: $sp-1;
+    background: $c-paper;
+    padding: $sp-1 $sp-2;
+  }
+  header {
+    justify-content: space-between;
+    padding-left: $sp-4;
+    border-bottom: 1px solid $c-rule;
+  }
+  footer {
+    justify-content: center;
+    border-top: 1px solid $c-rule;
+    flex-wrap: wrap;
+  }
+  output {
+    min-width: 4rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding-inline: $sp-2;
+    border-radius: $radius-md;
+  }
+  button[aria-label] {
+    font-size: 1.4rem;
+  }
+  button:disabled {
+    opacity: 0.35;
+  }
+  button:hover:not(:disabled) {
+    background: $c-page-darker;
+  }
+  &__view {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  &__sheet {
+    flex: none;
+    width: max-content;
+    margin: auto;
+    padding: 16px;
   }
 }

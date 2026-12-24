@@ -96,16 +96,24 @@ function processContent(markdown, resolveImage) {
       return blob ? match.replace(src, blob) : match;
     });
   }
-  html = html.replace(/%%MATH(\d+)%%/g, (_, i) => {
+  // Restore literal TeX in Markdown code spans and fenced code before highlighting.
+  html = html.replace(/<code\b[^>]*>[\s\S]*?<\/code>|%%MATH(\d+)%%/g, (match, i) => {
+    if (i === undefined) {
+      return match.replace(/%%MATH(\d+)%%/g, (token, index) => escapeAttr(mathBlocks[index] ?? token));
+    }
+    if (!mathBlocks[i]) return match;
     const m = mathBlocks[+i];
     const tex = m.startsWith('$$') ? m.slice(2, -2).trim() : m.slice(1, -1).trim();
     try {
-      return katex.renderToString(tex, {
+      const formula = katex.renderToString(tex, {
         displayMode: m.startsWith('$$'),
         throwOnError: false,
         trust: true,
         strict: false,
       });
+      // Keep controls free of text so saved Markdown selection offsets stay valid.
+      const display = m.startsWith('$$') ? ' md-math--display' : '';
+      return `<span class="md-math${display}"><span class="md-math__window"><span class="md-math__ink">${formula}</span></span><button type="button" class="md-math__open" aria-label="Enlarge formula" title="Enlarge formula" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></span>`;
     } catch {
       return m;
     }

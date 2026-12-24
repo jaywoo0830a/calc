@@ -82,3 +82,18 @@ test('session restoration distinguishes archives and tolerates corrupt storage',
   assert.equal(readSession().readability, 2);
   assert.notEqual(positionKey('z', 'intro.md'), positionKey('other', 'intro.md'));
 });
+
+test('reader distinguishes inline and display equations without adding control text', async (t) => {
+  const file = new JSZip().file('math.md', 'Before $x+1$ after\n\n$$\\frac{a}{b}$$\n\n`$skip$`');
+  const archive = await parseArchive(await file.generateAsync({ type: 'nodebuffer' }), 'math.zip', () => true);
+  t.after(() => releaseImages(archive.blobs));
+  const { html } = await readDocument(archive, 'math.md');
+  assert.match(html, /Before <span class="md-math">/);
+  assert.match(html, /class="md-math md-math--display"/);
+  assert.equal((html.match(/class="md-math__window"/g) || []).length, 2);
+  assert.match(html, /<code>\$skip\$<\/code>/);
+  for (const button of html.match(/<button[^>]*>.*?<\/button>/g)) {
+    assert.match(button, /aria-label="Enlarge formula"/);
+    assert.equal(button.replace(/<[^>]+>/g, ''), '');
+  }
+});
