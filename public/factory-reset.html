@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Reset this browser · Calc</title>
+<style>
+  * { box-sizing: border-box }
+  body { background:#f8f4eb; color:#2c2416; font:1rem/1.6 Georgia,serif; margin:0; padding: max(2rem,env(safe-area-inset-top)) 1rem }
+  main { max-width:32rem; margin:5vh auto; padding:clamp(1rem,5vw,2rem); border:1px solid #d8d0be; background:#fffef7; border-radius:1rem }
+  h1 { font-size:1.6rem; line-height:1.25 }
+  input,button { display:block; width:100%; font:inherit; padding:.65rem; margin:.6rem 0; border:1px solid #817968; border-radius:.5rem }
+  button { background:#902e22; color:white; cursor:pointer }
+  button:disabled { opacity:.5; cursor:default }
+  a { color:#3d5a40 }
+  strong { overflow-wrap:anywhere }
+</style>
+<main>
+  <a href="/">← Back to Calc</a>
+  <h1>Reset this browser</h1>
+  <p>Close all other Calc tabs and app windows first.</p>
+  <p>This permanently erases local ZIP files, annotations, bookmarks, drafts, settings and offline files for <strong id="origin"></strong>. All local storage for this site and this tab’s session storage will be cleared.</p>
+  <p>Server data and other devices are unaffected.</p>
+  <form autocomplete="off">
+    <label>Type <b>RESET CALC</b> to confirm<input required spellcheck="false" autocapitalize="characters"></label>
+    <button disabled>Erase browser data</button>
+  </form>
+  <p role="status"></p>
+</main>
+<script type="module">
+  const form = document.querySelector('form');
+  const button = document.querySelector('button');
+  const input = document.querySelector('input');
+  const status = document.querySelector('[role=status]');
+  document.querySelector('#origin').textContent = location.origin;
+  if (window.top !== window.self) throw new Error('Open this page directly.');
+  input.value = '';
+  input.oninput = () => { button.disabled = input.value !== 'RESET CALC'; };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (button.disabled || input.value !== 'RESET CALC') return;
+    button.disabled = input.disabled = true;
+    status.textContent = 'Clearing browser data…';
+    try {
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.deleteDatabase('calc-viewer');
+        request.onblocked = () => { status.textContent = 'Waiting for other Calc tabs to close…'; };
+        request.onsuccess = resolve;
+        request.onerror = () => reject(request.error);
+      });
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration('/');
+        const worker = registration?.active || registration?.waiting || registration?.installing;
+        if (worker?.scriptURL === location.origin + '/sw.js') await registration.unregister();
+      }
+      if ('caches' in window) {
+        for (const key of await caches.keys()) {
+          if (/^calc-(shell-|static-|runtime-)/.test(key)) await caches.delete(key);
+        }
+      }
+      localStorage.clear();
+      sessionStorage.clear();
+      form.remove();
+      status.textContent = 'Browser data cleared. Close this window and reopen Calc while online.';
+    } catch {
+      status.textContent = 'Reset incomplete. Check site storage permissions, close other tabs and retry.';
+      input.value = '';
+      input.disabled = false;
+    }
+  };
+</script>
+</html>

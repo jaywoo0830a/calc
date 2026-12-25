@@ -36,6 +36,21 @@ bash run/down.sh prod     # 공유 Caddy도 종료되므로 다른 사이트에 
 - 현재 설정으로 한 번 빌드한 뒤에는 `BUILD=0 bash run/up.sh dev`로 기존 이미지를 재사용할 수 있습니다. 의존성, API 또는 운영 프런트엔드가 변경된 경우 다시 빌드하세요.
 - `bash run/test.sh`로 실행 중인 서비스를 변경하지 않고 스크립트와 Compose 구성을 검사합니다.
 
+### Factory reset
+
+**복구할 수 없습니다.** 필요한 데이터는 먼저 별도로 백업하세요. 같은 Compose 프로젝트에서 dev와 prod가 공유하는 DB, ZIP 원본, 학습 기록, 모델 볼륨이 함께 삭제됩니다. 모든 Calc 탭과 설치 앱을 닫고 다른 사용자의 접속도 중지하세요.
+
+```bash
+# 현재 실행 중인 모드로 지정. 운영 환경에서는 dev 대신 prod 사용
+bash run/factory-reset.sh dev             # 미리보기만 실행
+bash run/factory-reset.sh dev --apply     # 표시된 문구를 정확히 입력해야 삭제
+FORCE=1 bash run/up.sh dev                # 빈 저장소로 다시 시작
+```
+
+- Docker 컨텍스트, 프로젝트 이름, 볼륨 소유권을 확인하세요. 삭제 대상은 해당 프로젝트의 `api_data`와 `api_models`입니다. Calc와 API 컨테이너만 중지·제거하며 공유 Caddy, 인증서, 다른 사이트, 이미지, 소스 파일은 유지합니다. 볼륨 제거 도중 실패하면 일부 데이터만 삭제될 수 있습니다.
+- Docker 없이 실행한 API는 프로세스를 먼저 종료하세요. `bash run/factory-reset.sh local`로 경로를 확인한 다음 `bash run/factory-reset.sh local --apply`로 이 저장소의 `server/data` 내용만 비울 수 있습니다. 별도로 지정한 외부 `DATA_DIR`은 처리하지 않습니다.
+- 브라우저 저장소는 기기별로 분리됩니다. 서버를 다시 시작한 뒤 각 브라우저에서 Calc 주소의 `/factory-reset.html`을 열고 `RESET CALC`를 입력한 후 삭제하세요. 개발 주소는 <http://localhost:3000/factory-reset.html>입니다. 이 화면은 해당 사이트의 localStorage, 현재 탭의 sessionStorage, `calc-viewer` DB, Calc의 서비스 워커와 오프라인 캐시를 지웁니다. 서버 데이터에는 접근하지 않습니다. 저장소가 분리된 설치 앱에서는 앱의 사이트 데이터도 별도로 지워주세요.
+
 ### 1Gbps 전송 속도 최적화
 
 이 저장소는 `calc`(정적 프론트 + API)와 `freedf`/`cloud`(별도 repo)가 **공유 Caddy(80/443 TLS)** 를 통해 배포되는 구조입니다. 1Gbps 라인을 최대한 활용하기 위한 설정이 아래에 이미 반영돼 있습니다.
