@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { pushRecent, clearRecent, registerRecentNavigate } from '../lib/recentHistory.js';
 import { takePendingProblem } from '../lib/problemJump.js';
 import { takePendingConcept } from '../lib/conceptJump.js';
-import { takePendingSummary } from '../lib/summaryJump.js';
 
 export default function useViewerLinks(view, open, openProblem, navSeq) {
   const { zipId, fileName, selectedPath } = view;
@@ -23,23 +22,21 @@ export default function useViewerLinks(view, open, openProblem, navSeq) {
     pending.current ??= {
       problem: takePendingProblem(),
       concept: takePendingConcept(),
-      summary: takePendingSummary(),
     };
-    const { problem, concept, summary } = pending.current;
-    if (!problem && !concept && !summary) return;
+    const { problem, concept } = pending.current;
+    if (!problem && !concept) return;
     const seq = navSeq.current;
     const timer = setTimeout(async () => {
       pending.current = null;
       if (navSeq.current !== seq) return;
       if (problem) return openProblem(problem);
-      const target = concept || summary;
-      if (!target.filePath) return;
+      if (!concept.filePath) return;
       await open({
-        lookup: concept ? 'concept' : 'summary',
-        path: target.filePath,
-        archiveId: concept?.archiveId,
-        jump: concept?.ref ? { doc_path: target.filePath, ref: concept.ref, text: concept.quote } : undefined,
-        page: Number(target.pageNumber) || 1,
+        lookup: 'concept',
+        path: concept.filePath,
+        archiveId: concept.archiveId,
+        jump: concept.ref ? { doc_path: concept.filePath, ref: concept.ref, text: concept.quote } : undefined,
+        page: Number(concept.pageNumber) || 1,
       });
     }, 400);
     return () => clearTimeout(timer);

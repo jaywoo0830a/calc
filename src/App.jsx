@@ -8,7 +8,6 @@ import RelationTutorial from './pages/RelationTutorial.jsx';
 import Vocab from './pages/Vocab.jsx';
 import Problems from './pages/Problems.jsx';
 import Concepts from './pages/Concepts.jsx';
-import Summaries from './pages/Summaries.jsx';
 import {lazy, Suspense} from 'react';
 import TexTutorial from './pages/TexTutorial.jsx';
 import WordLookup from './components/WordLookup.jsx';
@@ -33,7 +32,6 @@ export default function App() {
         </Route>
         <Route path="/problems" element={<Problems />} />
         <Route path="/concepts" element={<Concepts />} />
-        <Route path="/summaries" element={<Summaries />} />
         <Route path="/to-katex" element={<Suspense fallback={<p>Loading editor…</p>}><ToKaTeX /></Suspense>}>
           <Route path="tutorial" element={<TexTutorial />} />
         </Route>

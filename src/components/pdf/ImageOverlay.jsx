@@ -186,7 +186,7 @@ export default function ImageOverlay({ annotation, pageEl, onSave, onDelete, era
         }}
         title={eraseMode ? 'Delete image' : 'Tap to view image'}
       >
-        {annotation.type === 'summary' ? '📒' : '🖼️'}
+        🖼️
         {eraseMode && <span className="pdf-annotator__image-note-erase">🗑️</span>}
       </div>
     );
@@ -220,11 +220,6 @@ export default function ImageOverlay({ annotation, pageEl, onSave, onDelete, era
             : annotation.scanner === 'classic'
               ? 'Scanned by Classic'
               : 'Manual'}
-        </span>
-      )}
-      {!eraseMode && annotation.type === 'summary' && (annotation.rangeStart || annotation.rangeEnd) > 0 && (
-        <span className="pdf-annotator__image-note-summary" title="Summary covers these pages">
-          📒 p.{annotation.rangeStart || '?'}–{annotation.rangeEnd || '?'}
         </span>
       )}
       {!eraseMode && (

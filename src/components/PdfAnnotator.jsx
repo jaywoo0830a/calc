@@ -141,7 +141,6 @@ export default function PdfAnnotator({ url, archiveId, filePath, initialPage, in
           tool,
           setTool,
           filePath,
-          annotations,
           setAnnotations,
           setToast,
           pageRefs,

@@ -14,7 +14,7 @@ const PINCH_GAIN = 1.2;
  * ─ 줌 = 핀치(두 손가락 pointer) / ctrl+휠(트랙패드 핀치): 앵커 보정은 scroll로.
  * ─ Esc / ✕ / 배경 클릭: 닫기 · history 가드로 브라우저 뒤로가기 시 앱 이탈 방지.
  */
-export default function ImageLightbox({ dataUrl, alt = '', onClose, onRotate, onPrev, onNext, counter = '' }) {
+export default function ImageLightbox({ dataUrl, alt = '', onClose, onRotate }) {
   const portalTarget = useFullscreenPortal();
   const [fit, setFit] = useState(null);        // { w, h } — scale 1(화면 맞춤) 크기
   const [scale, setScale] = useState(1);
@@ -89,13 +89,11 @@ export default function ImageLightbox({ dataUrl, alt = '', onClose, onRotate, on
     };
   }, [dataUrl, computeFit]);
 
-  // Esc 닫기 + 배경 스크롤 잠금 (+ ‹ › 키보드 네비게이션)
+  // Esc 닫기 + 배경 스크롤 잠금
   useEffect(() => {
     if (!portalTarget) return;
     const onKey = (e) => {
-      if (e.key === 'Escape') { onClose(); return; }
-      if (e.key === 'ArrowLeft') onPrev?.();
-      if (e.key === 'ArrowRight') onNext?.();
+      if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -104,7 +102,7 @@ export default function ImageLightbox({ dataUrl, alt = '', onClose, onRotate, on
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [portalTarget, onClose, onPrev, onNext]);
+  }, [portalTarget, onClose]);
 
   // 휠 — ─ ctrl/⌘+휠(트랙패드 핀치): 앵커 기준 줌.
   //       ─ 일반 휠(두 손가락 스와이프): 건드리지 않음 → 네이티브 overflow 스크롤이
@@ -273,23 +271,6 @@ export default function ImageLightbox({ dataUrl, alt = '', onClose, onRotate, on
         aria-label="Close image viewer"
         title="Close (Esc)"
       >✕</button>
-      {counter && <div className="pdf-annotator__lightbox-counter">{counter}</div>}
-      {onPrev && (
-        <button
-          className="pdf-annotator__lightbox-prev"
-          onClick={onPrev}
-          aria-label="Previous image"
-          title="Previous (←)"
-        >‹</button>
-      )}
-      {onNext && (
-        <button
-          className="pdf-annotator__lightbox-next"
-          onClick={onNext}
-          aria-label="Next image"
-          title="Next (→)"
-        >›</button>
-      )}
       {onRotate && (
         <>
           <button

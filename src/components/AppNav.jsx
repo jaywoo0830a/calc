@@ -17,7 +17,6 @@ const TABS = [
   { to: '/units', label: 'Units' },
   { to: '/relation', label: 'Relation' },
   { to: '/problems', label: 'Problems' },
-  { to: '/summaries', label: 'Summaries' },
   { to: '/vocab', label: 'Vocab' },
 ];
 

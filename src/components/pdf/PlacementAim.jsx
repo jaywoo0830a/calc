@@ -13,7 +13,7 @@ export default function PlacementAim({ aim, setAim, confirmAim }) {
 
   return (
     <>
-      {/* ✛ 터치 조준선 — 주석(코멘트·이미지·요약) 배치 위치 정밀 조정 */}
+      {/* ✛ 터치 조준선 — 주석(코멘트·이미지) 배치 위치 정밀 조정 */}
       {aim && (
         <div
           className="pdf-annotator__comment-aim"

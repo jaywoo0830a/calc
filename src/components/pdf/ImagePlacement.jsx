@@ -8,7 +8,6 @@ export default function ImagePlacement({
   tool,
   setTool,
   filePath,
-  annotations,
   setAnnotations,
   setToast,
   pageRefs,
@@ -19,7 +18,7 @@ export default function ImagePlacement({
   const imageInputRef = useRef(null); // 🖼️ 이미지 업로드용 숨김 input
   const cameraInputRef = useRef(null); // 📷 카메라 촬영용 숨김 input (모바일 capture)
   const scanPendingRef = useRef(null); // 📐 스캔 세션 중 배치 위치 보관 — setTool(null) effect가 pendingImageRef를 비워도 유지
-  const [scanImage, setScanImage] = useState(null); // 📐 scanic 스캔 영역 지정 세션 { dataUrl, aspect, suggestedRange }
+  const [scanImage, setScanImage] = useState(null);
 
   useEffect(() => {
     if (tool !== 'image') {
@@ -29,7 +28,7 @@ export default function ImagePlacement({
   }, [tool, pendingImageRef, setImageChoice]);
   // ── 🖼️ 이미지 주석 — 파일 압축 후 해당 위치에 배치 ──────────
   const placeImage = useCallback(
-    async (dataUrl, aspect, scanner, opts = {}) => {
+    async (dataUrl, aspect, scanner) => {
       const pending = pendingImageRef.current || scanPendingRef.current;
       pendingImageRef.current = null;
       scanPendingRef.current = null;
@@ -39,35 +38,19 @@ export default function ImagePlacement({
         pageRefs.current[pending.pageNumber] || document.querySelector(`[data-page="${pending.pageNumber}"]`);
       const canvasRect = getPageCanvasRect(pageEl);
       const pageAspect = canvasRect ? canvasRect.height / canvasRect.width : 1.4;
-      // 📒 요약 범위 — 역전(start > end)이면 교환해서 항상 start ≤ end 유지
-      let rangeStart = 0;
-      let rangeEnd = 0;
-      if (opts.kind === 'summary') {
-        rangeStart = Number(opts.rangeStart) || 0;
-        rangeEnd = Number(opts.rangeEnd) || 0;
-        if (rangeStart > rangeEnd) [rangeStart, rangeEnd] = [rangeEnd, rangeStart];
-      }
       const annotation = {
         filePath,
         pageNumber: pending.pageNumber,
-        type: opts.kind === 'summary' ? 'summary' : 'image',
+        type: 'image',
         dataUrl,
         aspect,
         scanner: scanner || '', // 어떤 디텍터가 스캔했는지 (ml | classic | manual)
-        rangeStart,
-        rangeEnd,
         rect: fitImageRect({ x: pending.x, y: pending.y, w: 0.4 }, aspect, pageAspect),
       };
       const saved = await saveAnnotation(annotation);
       setAnnotations((prev) => [...prev, saved]);
       const label = scanner === 'ml' ? 'ML' : scanner === 'classic' ? 'Classic' : 'Manual';
-      if (annotation.type === 'summary') {
-        setToast(
-          `📒 Summary added — p.${annotation.rangeStart || '?'}–${annotation.rangeEnd || '?'} (Scanned by ${label})`,
-        );
-      } else {
-        setToast(`🖼️ Image added — Scanned by ${label}`);
-      }
+      setToast(`🖼️ Image added — Scanned by ${label}`);
     },
     [filePath, pageRefs, pendingImageRef, setAnnotations, setToast],
   );
@@ -90,39 +73,25 @@ export default function ImagePlacement({
         return;
       }
       try {
-        const { dataUrl, aspect } = await compressImageFile(file);
+        const { dataUrl } = await compressImageFile(file);
         // 📐 scanic — 스캔 영역 지정 모달 (모서리 드래그 → Apply → 원근 보정)
         // setTool(null)의 effect가 pendingImageRef를 비우므로 세션용 ref에 보관
         scanPendingRef.current = pending;
-        // 📒 요약 범위 자동 제안 — 이전 요약의 끝 페이지 다음부터 현재 페이지까지.
-        // 같은 페이지에 여러 요약을 쌓으면 역전(start > end)되지 않게 클램프한다.
-        const lastEnd = annotations
-          .filter((a) => a.type === 'summary')
-          .reduce((m, s) => Math.max(m, Number(s.rangeEnd) || s.pageNumber || 0), 0);
-        const rangeEnd = pending.pageNumber;
-        setScanImage({
-          dataUrl,
-          aspect,
-          suggestedRange: { start: lastEnd ? Math.min(lastEnd + 1, rangeEnd) : 1, end: rangeEnd },
-        });
+        setScanImage(dataUrl);
       } catch {
         pendingImageRef.current = null;
         scanPendingRef.current = null;
         setToast('Could not read that image');
       }
     },
-    [pendingImageRef, annotations, setImageChoice, setTool, setToast],
+    [pendingImageRef, setImageChoice, setTool, setToast],
   );
 
   // 📐 scanic 영역 지정 결과 — Apply → 원근 보정된 이미지 배치
   const handleScanApply = useCallback(
     async (result) => {
       setScanImage(null);
-      await placeImage(result.dataUrl, result.aspect, result.method, {
-        kind: result.kind,
-        rangeStart: result.rangeStart,
-        rangeEnd: result.rangeEnd,
-      });
+      await placeImage(result.dataUrl, result.aspect, result.method);
     },
     [placeImage],
   );
@@ -182,9 +151,7 @@ export default function ImagePlacement({
       {/* 📐 scanic 스캔 영역 지정 모달 — 사진 → 모서리 지정 → 원근 보정 */}
       {scanImage && (
         <ScanAreaModal
-          dataUrl={scanImage.dataUrl}
-          aspect={scanImage.aspect}
-          suggestedRange={scanImage.suggestedRange}
+          dataUrl={scanImage}
           onApply={handleScanApply}
           onCancel={handleScanCancel}
         />

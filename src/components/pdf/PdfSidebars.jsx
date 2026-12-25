@@ -12,7 +12,7 @@ export default function PdfSidebars({
   const { toc, tocOpen, setTocOpen, goToPage } = reader;
   const { bookmarksOpen, setBookmarksOpen, annotationsOpen, setAnnotationsOpen } = panels;
   const notes = useMemo(
-    () => annotations.filter((a) => a.type !== 'summary').sort((a, b) => a.pageNumber - b.pageNumber),
+    () => [...annotations].sort((a, b) => a.pageNumber - b.pageNumber),
     [annotations],
   );
 

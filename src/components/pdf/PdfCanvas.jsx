@@ -154,7 +154,7 @@ export default function PdfCanvas({
               />
               {/* Annotation overlay */}
               {annos.map((a) =>
-                a.type === 'image' || a.type === 'summary' ? (
+                a.type === 'image' ? (
                   <ImageOverlay
                     key={a.id}
                     annotation={a}
