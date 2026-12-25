@@ -1,7 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout.jsx';
-import { setPendingConceptsFullscreen } from '../lib/conceptJump.js';
 import PdfViewer from '../components/PdfViewer.jsx';
 import ImageLightbox from '../components/ImageLightbox.jsx';
 import SolverTimer from '../components/SolverTimer.jsx';
@@ -27,6 +26,7 @@ export default function Viewer() {
 
   const {
     fileName,
+    zipId,
     zipTree,
     selectedPath,
     pdfUrl,
@@ -45,6 +45,13 @@ export default function Viewer() {
     openFile,
     navigateTo,
   } = useViewerNavigation(previewRef, setMdToast);
+  useEffect(() => {
+    function capture({ detail }) {
+      if (selectedPath) navigate('/concepts', { state: { capture: { ...detail, archiveId: zipId, filePath: selectedPath } } });
+    }
+    window.addEventListener('concepts:capture', capture);
+    return () => window.removeEventListener('concepts:capture', capture);
+  }, [zipId, navigate, selectedPath]);
   const { viewerRef, readabilityVars, fullscreen, toggleFullscreen } = useReadingView(readability);
   useEffect(() => {
     if (fullscreen && (pdfUrl || !selectedPath)) toggleFullscreen();
@@ -137,12 +144,12 @@ export default function Viewer() {
           {pdfUrl ? (
             <PdfViewer
               url={pdfUrl}
+              archiveId={zipId}
               filePath={selectedPath}
               initialPage={pdfInitialPage}
               initialScrollTop={initialScrollTop}
               onOpenConcepts={() => {
-                setPendingConceptsFullscreen(selectedPath);
-                navigate('/concepts');
+                navigate('/concepts', { state: { document: selectedPath, archiveId: zipId } });
               }}
             />
           ) : rendered ? (

@@ -85,22 +85,6 @@ export default function usePdfNavigation({ url, filePath, initialPage, initialSc
     }
   }, [fullscreen]);
 
-  // 🧭 Concepts 트리 전체화면에서 넘어온 경우 — PDF 로드 후 자동 전체화면
-  const pendingFsRef = useRef(false);
-  useEffect(() => {
-    const onEnter = () => {
-      pendingFsRef.current = true;
-    };
-    window.addEventListener('viewer:enter-pdf-fullscreen', onEnter);
-    return () => window.removeEventListener('viewer:enter-pdf-fullscreen', onEnter);
-  }, []);
-  useEffect(() => {
-    if (pendingFsRef.current && numPages > 0) {
-      pendingFsRef.current = false;
-      enterFullscreen();
-    }
-  }, [numPages, enterFullscreen]);
-
   const toggleFullscreen = useCallback(() => {
     if (!fullscreen) return enterFullscreen();
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});

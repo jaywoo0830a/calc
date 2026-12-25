@@ -22,7 +22,7 @@ import usePdfNavigation from './pdf/usePdfNavigation.js';
 import usePdfPanels from './pdf/usePdfPanels.js';
 import usePdfRecords from './pdf/usePdfRecords.js';
 
-export default function PdfAnnotator({ url, filePath, initialPage, initialScrollTop, onOpenConcepts }) {
+export default function PdfAnnotator({ url, archiveId, filePath, initialPage, initialScrollTop, onOpenConcepts }) {
   const [tool, setTool] = useState(null); // null = read mode (default)
   const [toast, setToast] = useState(null); // 잠깐 표시되는 등록 피드백
   const pendingImageRef = useRef(null); // 이미지 배치 위치 { pageNumber, x, y }
@@ -44,8 +44,6 @@ export default function PdfAnnotator({ url, filePath, initialPage, initialScroll
     removeBookmark,
     isBookmarked,
     toggleBookmark,
-    concepts,
-    setConcepts,
   } = usePdfRecords(filePath, currentPage);
   const panels = usePdfPanels({ url, filePath, reader, setToast });
   const actions = useAnnotationActions({ reader, panels, annotations, setAnnotations, setToast, setDraft });
@@ -121,6 +119,7 @@ export default function PdfAnnotator({ url, filePath, initialPage, initialScroll
         />
       )}
       <ConceptCapture
+        archiveId={archiveId}
         {...{
           tool,
           filePath,
@@ -128,8 +127,6 @@ export default function PdfAnnotator({ url, filePath, initialPage, initialScroll
           numPages,
           conceptCapture,
           setConceptCapture,
-          concepts,
-          setConcepts,
           setToast,
           sheetMode,
           kbLiftStyle,

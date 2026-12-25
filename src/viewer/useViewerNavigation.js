@@ -97,6 +97,7 @@ export default function useViewerNavigation(previewRef, setMdToast) {
       file,
       refreshStored,
       lookup,
+      archiveId,
       jump,
       page,
       hash,
@@ -109,7 +110,7 @@ export default function useViewerNavigation(previewRef, setMdToast) {
       let pending;
       try {
         if (lookup) {
-          id = await findArchive(path, activeId.current);
+          id = archiveId || await findArchive(path, activeId.current);
           if (!current()) return;
           if (!id) throw new Error("Couldn't find the document for this " + lookup);
         }

@@ -7,20 +7,15 @@ import {
   saveBookmark,
   deleteBookmark,
   bookmarksMeta,
-  getConcepts,
-  saveConcept,
-  conceptsMeta,
 } from '../../lib/storage.js';
 import { planRecordSync } from '../../lib/pdfRecords.js';
 
 const notes = { load: getAnnotations, save: saveAnnotation, meta: annotationsMeta };
 const marks = { load: getBookmarks, save: saveBookmark, meta: bookmarksMeta, version: 'createdAt' };
-const concepts = { load: getConcepts, save: saveConcept, meta: conceptsMeta };
 
 export default function usePdfRecords(filePath, currentPage) {
   const [annotations, setAnnotations] = useCollection(filePath, notes);
   const [bookmarks, setBookmarks] = useCollection(filePath, marks);
-  const [nodes, setConcepts] = useCollection(filePath, concepts);
   const bookmark = bookmarks.find((item) => item.pageNumber === currentPage);
   async function removeBookmark(id) {
     await deleteBookmark(id);
@@ -39,8 +34,6 @@ export default function usePdfRecords(filePath, currentPage) {
     isBookmarked: !!bookmark,
     toggleBookmark,
     removeBookmark,
-    concepts: nodes,
-    setConcepts,
   };
 }
 

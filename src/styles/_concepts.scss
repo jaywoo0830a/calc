@@ -1,1157 +1,633 @@
 @use 'variables' as *;
-
-// 트리 커넥터 가이드 색 (알약 보더 $c-rule과 같은 톤)
-$guide-color: $c-rule;
-
-// ============================================================
-// Block: concepts — 개념 노드 모아보기 페이지 (Problems/Vocab과 유사)
-// ============================================================
-
-.concepts {
-  gap: $sp-3;
-
-  &__head,
-  &__empty,
-  &__list,
-  &__editor,
-  &__docs {
-    width: 100%; // 전폭 사용 — 문서 하나에 몰입하는 레이아웃
-  }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: $sp-2;
-    flex-wrap: wrap;
-  }
-
-  &__title {
-    font-size: $fs-step-1;
-    font-weight: $fw-semibold;
+$green: #305846;
+$line: 1px solid $c-rule;
+.knowledge {
+  --pad: clamp(0.9rem, 2.2vw, 2rem);
+  .kn-bar,
+  .kn-body,
+  .kn-dialog {
     color: $c-ink;
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere; // 긴 PDF 파일명 줄바꿈
-  }
-
-  &__count {
-    color: $c-ink-faint;
-    font-size: $fs-step--1;
-  }
-
-  &__unknown-count {
-    font-style: normal;
-    color: $c-accent;
-  }
-
-  &__filters {
-    display: flex;
-    gap: $sp-1;
-    align-items: center;
-    margin-left: $sp-2;
-  }
-
-  &__filter {
-    font-size: $fs-step--2;
-    color: $c-ink-soft;
-    padding: $sp-1 $sp-2;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    &--active {
-      background: $c-accent;
-      color: $c-ink-inverse;
+    font: 1rem/1.55 $ff;
+    overflow-wrap: anywhere;
+    :where(button, input, select, textarea) {
+      font: inherit;
+      color: inherit;
+      max-width: 100%;
+      min-width: 0;
     }
-  }
-
-  // 상태 필터/편집 칩 = 순수 색 원 (테두리·배경 없이 색만 — 인라인 background 사용)
-  &__filter--swatch {
-    flex-shrink: 0;
-    width: 1.15rem;
-    height: 1.15rem;
-    padding: 0;
-    border-radius: 50%;
-    transition: transform $transition-fast;
-
-    &:hover { transform: scale(1.15); }
-
-    &.concepts__filter--active {
-      transform: scale(1.3);
+    button {
+      font-size: 0.9rem;
+      line-height: 1.35;
+      min-height: 2.5rem;
+      padding: 0.54rem 0.82rem;
+      border-radius: 0.5rem;
+      color: $green;
+      font-weight: 600;
+      transition: background-color 0.14s;
     }
-  }
-
-  &__empty {
-    color: $c-ink-faint;
-    font-size: $fs-step--1;
-    padding: $sp-3 0;
-  }
-
-  // ── 마스터 뷰: PDF 목록 카드 ──
-  &__docs {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-    gap: $sp-3;
-    align-content: start;
-    padding-bottom: $sp-2;
-  }
-
-  &__doc-card {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-    align-items: flex-start;
-    min-width: 0; // 그리드 셀 밖으로 넘치지 않게
-    padding: $sp-3;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    cursor: pointer;
-    text-align: left;
-    font-family: $ff;
-    transition: border-color $transition-fast, background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { border-color: $c-accent; background: $c-page-dark; }
+    button:disabled {
+      opacity: 0.58;
+      cursor: default;
     }
-  }
-
-  &__doc-card-name {
-    font-size: $fs-step-0;
-    font-weight: $fw-semibold;
-    color: $c-ink;
-    overflow-wrap: anywhere; // 긴 PDF 파일명 줄바꿈
-  }
-
-  &__doc-card-count {
-    font-size: $fs-step--1;
-    color: $c-ink-faint;
-  }
-
-  &__doc-card-stats {
-    display: flex;
-    gap: $sp-2;
-    font-size: $fs-step--1;
-    color: $c-ink-soft;
-  }
-
-  &__doc-card-stat--review {
-    color: $c-accent;
-    font-weight: $fw-semibold;
-  }
-
-  // ── 디테일 뷰: 뒤로가기 ──
-  &__back {
-    border: $border-thin solid $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-accent;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: rgba(92, 61, 46, 0.1); }
+    button:enabled:is(:hover, [aria-pressed='true']) {
+      background: #e2eadd;
+      color: #234635;
     }
-  }
-
-  // ── 새 독립형 트리 (PDF/마크다운 없이 시작) ──
-  &__new-tree-btn {
-    margin-left: auto; // 헤더 오른쪽 끝 정렬
-    border: $border-thin solid $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-accent;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: rgba(92, 61, 46, 0.1); }
+    .primary {
+      background: $green;
+      color: white;
+      padding-inline: 1.1rem;
     }
-  }
-
-  &__new-tree {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    width: 100%;
-    padding: $sp-1 0;
-
-    input {
-      display: block;
-      width: min(100%, 22rem);
-      border: $border-thin solid $c-rule;
-      border-radius: 999px;
+    .primary:enabled:hover {
+      background: #214334;
+      color: white;
+    }
+    .danger,
+    [role='alert'] {
+      color: $c-error;
+    }
+    [role='alert'] {
+      width: 100%;
+      padding: 0.5rem;
+      background: $c-error-light;
+    }
+    :focus-visible {
+      outline: 2px solid $c-link;
+      outline-offset: 2px;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    blockquote {
+      margin: 0;
+    }
+    h1,
+    h2,
+    h3 {
+      line-height: 1.23;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 1.55rem;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    }
+    h3 {
+      font-size: 1.18rem;
+      margin: 1.65rem 0 0.85rem;
+    }
+    p {
+      margin: 0.75rem 0 1.1rem;
+      color: $c-ink-soft;
+      line-height: 1.68;
+    }
+    small {
+      font-size: 0.8rem;
+      color: $c-ink-soft;
+      font-weight: 400;
+    }
+    label {
+      display: grid;
+      gap: 0.38rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-width: 0;
+    }
+    input,
+    select,
+    textarea {
+      border: $line;
       background: $c-page;
-      color: $c-ink;
-      font-family: $ff;
-      font-size: $fs-step--1;
-      padding: 0.4rem 0.9rem;
-      box-shadow: 0 0.0625rem 0.125rem rgba(44, 36, 22, 0.06);
-
-      &:focus {
-        border-color: $c-accent;
-        outline: none;
-        box-shadow: 0 0.0625rem 0.25rem rgba(92, 61, 46, 0.18);
-      }
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 400;
+      width: 100%;
+      font-size: 1rem;
     }
-  }
-
-  &__new-tree-add {
-    border: none;
-    border-radius: 999px;
-    background: $c-accent;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: 0.4rem 1rem;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-accent-hover; }
+    textarea {
+      min-height: 6rem;
+      resize: vertical;
+      line-height: 1.55;
     }
-
-    &:disabled { opacity: 0.5; cursor: default; }
-  }
-
-  // ── 디테일 뷰: 루트 개념 추가 (독립형 트리) ──
-  &__root-add {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: $sp-1 0;
-
-    input {
+    hr {
+      border: 0;
+      border-top: $line;
+      margin: 1rem 0;
+    }
+    summary {
+      cursor: pointer;
+      color: $green;
+      font-weight: 600;
+    }
+    details label {
+      margin-top: 0.9rem;
+    }
+    aside:not(.kn-card) {
+      background: $c-paper;
+      border-radius: 0.6rem;
+      padding: 1rem;
+    }
+    .kn-math {
       display: block;
-      width: min(100%, 20rem);
-      border: $border-thin solid $c-rule;
-      border-radius: 999px;
-      background: $c-page;
-      color: $c-ink;
-      font-family: $ff;
-      font-size: $fs-step--2;
-      padding: 0.35rem 0.9rem;
-      box-shadow: 0 0.0625rem 0.125rem rgba(44, 36, 22, 0.06);
-
-      &:focus {
-        border-color: $c-accent;
-        outline: none;
-        box-shadow: 0 0.0625rem 0.25rem rgba(92, 61, 46, 0.18);
-      }
+      white-space: pre-wrap;
+      overflow: auto;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .kn-math .katex {
+      white-space: nowrap;
+      font-size: 1.07em;
     }
   }
-
-  &__root-add-btn {
-    border: $border-thin dashed $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-    transition: border-color $transition-fast, color $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { border-color: $c-accent; color: $c-accent; }
-    }
-  }
-
-  &__root-add-submit {
-    border: none;
-    border-radius: 999px;
-    background: $c-accent;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    padding: 0.4rem 1rem;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-accent-hover; }
-    }
-
-    &:disabled { opacity: 0.5; cursor: default; }
-  }
-
-  // ── 독립형 트리 전체 삭제 ──
-  &__delete-tree-btn {
-    margin-left: auto; // 헤더 오른쪽 끝 정렬
-    border: $border-thin solid $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-error;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    padding: $sp-1 $sp-2;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover { background: $c-error-light; }
-    }
-  }
-
-  &__list {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;      // 계층이 깊어지면 x/y 양축 스크롤
-    display: flex;
-    flex-direction: column;
-    gap: $sp-3;
-    padding-bottom: $sp-2;
-  }
-
-  &__group {
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    width: max-content;  // 깊은 계층이 콘텐츠 폭만큼 확장 → 가로 스크롤 대상
-    min-width: 100%;
-    padding: $sp-3 $sp-4; // 노드와 카드(캔버스) 사이 여백
-  }
-
-  &__doc {
+  .kn-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: $sp-2 $sp-3;
-    background: $c-page-dark;
-    border-bottom: $border-thin solid $c-rule;
-    border-radius: $radius-md $radius-md 0 0; // 그룹의 라운드 코너에 맞춤
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    color: $c-ink;
+    gap: 1rem;
+    padding: 0.85rem var(--pad);
+    border-bottom: $line;
+    flex: none;
   }
-
-  &__doc-count {
-    color: $c-ink-faint;
-    font-size: $fs-step--2;
-    font-weight: $fw-normal;
+  .kn-bar nav {
+    display: flex;
+    gap: 0.25rem;
   }
-
-  &__row {
+  .kn-bar nav button {
+    color: $c-ink-soft;
+    padding-inline: 1.15rem;
+  }
+  .kn-bar nav [aria-current] {
+    background: #dfe8de;
+    color: $green;
+  }
+  .kn-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--pad) var(--pad) 4rem;
+  }
+  .kn-wrap {
+    max-width: 66rem;
+    margin: auto;
+  }
+  .kn-card,
+  .kn-dialog {
+    border: $line;
+    border-radius: 1rem;
+    background: $c-page;
+    box-shadow: 0 3px 7px #44361707;
+    padding: var(--pad);
+  }
+  .kn-hero {
     position: relative;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(106deg, #edf2e8, #f6f6e9);
+    border-color: #c6d1bf;
+    padding: clamp(1.5rem, 3.5vw, 3.2rem);
+    overflow: hidden;
+    > div {
+      width: 62%;
+      position: relative;
+      z-index: 1;
+    }
+    small,
+    .kn-note small {
+      color: $green;
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: clamp(2rem, 3.5vw, 3.15rem);
+      margin-top: 0.7rem;
+      color: #233d32;
+      letter-spacing: -0.045em;
+    }
+    p {
+      max-width: 32rem;
+      color: #46554a;
+      margin-bottom: 1.4rem;
+    }
+  }
+  .kn-art {
+    position: absolute;
+    right: 2%;
+    width: 39%;
+    color: $green;
+  }
+  .kn-grid,
+  .kn-split,
+  .kn-stats {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kn-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .kn-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 1rem;
+    border-bottom: $line;
+    padding-bottom: 0.9rem;
+    gap: 0.25rem;
+  }
+  .kn-stats button {
+    display: grid;
+    text-align: left;
+    gap: 0.35rem;
+    color: $c-ink-soft;
+    font-weight: 400;
+    font-size: 0.86rem;
+  }
+  .kn-stats strong {
+    font-size: 1.65rem;
+    color: $c-ink;
+    font-weight: 500;
+  }
+  .kn-grid .kn-activity {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    text-align: left;
+    padding: 1.3rem;
+    color: $green;
+    font-size: 1.15rem;
+  }
+  .kn-grid .kn-activity:disabled {
+    opacity: 1;
+    color: $c-ink-soft;
+  }
+  .kn-activity strong {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  .kn-activity:disabled strong span {
+    display: none;
+  }
+  .kn-activity > span {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: $c-ink-soft;
+    line-height: 1.5;
+  }
+  .kn-activity:nth-child(2) svg {
+    color: #a06b33;
+  }
+  .kn-activity:nth-child(3) svg {
+    color: $c-link;
+  }
+  .kn-line,
+  .kn-row,
+  .kn-tools,
+  .kn-actions,
+  .kn-pair {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    width: fit-content;      // 노드는 내용 크기만큼만 (전폭 금지)
-    min-width: 12rem;
-    max-width: min(calc(100% - 3.5rem), 42rem); // 오른쪽 p.N 칩 공간 예약
-    padding: 0.35rem 0.7rem;
-    margin: 0;                // 노드 간 여백은 __item 래퍼가 담당
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: 999px; // 라운드 노드 (알약)
-    box-shadow: 0 0.0625rem 0.125rem rgba(44, 36, 22, 0.06);
-    cursor: pointer;          // 클릭 = 내용 펼침
-    transition: border-color $transition-fast, box-shadow $transition-fast;
-
-    &:hover {
-      border-color: $c-accent;
-      box-shadow: 0 0.0625rem 0.25rem rgba(92, 61, 46, 0.18);
-    }
-
-    // 상태 필터의 조상 컨텍스트 행 — 라벨 없이 '⋯' 자리만 (회색으로 명확히 구분)
-    &--context {
-      min-width: 0;
-      width: fit-content;
-      background: #dcd5c8;              // 연한 회색 필 — 흰 노드와 구분되되 은은하게
-      border: $border-thin solid #c2bbaa;
-      opacity: 0.9;
-      cursor: default;
-      box-shadow: none;
-
-      &:hover {
-        opacity: 1;
-        border-color: #b1a997;
-        box-shadow: none;
-      }
-    }
+    flex-wrap: wrap;
   }
-
-  &__context-ellipsis {
-    color: #726858;
-    font-size: $fs-step--1;
-    line-height: 1;
-    padding: 0.1rem 0.4rem;
+  .kn-line,
+  .kn-row {
+    justify-content: space-between;
   }
-
-  &__status {
-    flex-shrink: 0;
-    width: 0.95rem;
-    height: 0.95rem;
-    border-radius: 50%;
-    background: $c-rule; // 실제 색은 인라인(상태별) — 표시 전용(상태 변경은 더블클릭 편집기에서)
+  .kn-line {
+    margin: 0.55rem 0;
   }
-
-  // 상태 색 점 (필터/통계 등에서 기호 대신 사용)
-  &__dot {
-    display: inline-block;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-    vertical-align: middle;
+  .kn-line h3 {
+    margin: 0.5rem 0;
   }
-
-  &__label {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    border: none;
-    background: transparent;
+  .kn-body .kn-row {
+    width: 100%;
+    border-radius: 0;
+    border-bottom: $line;
     text-align: left;
-    cursor: pointer;
-    font-family: $ff;
-    padding: 0;
-  }
-
-  &__name {
-    font-size: $fs-step--1;
     color: $c-ink;
-    font-weight: $fw-medium;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 1rem;
+    padding: 0.92rem 0.45rem;
+    font-weight: 500;
   }
-
-  // 노드 컨테이너(알약) 바깥 오른쪽에 뜨는 원 페이지 점프 칩
-  &__page {
-    position: absolute;
-    left: calc(100% + 0.4rem);
-    top: 50%;
-    transform: translateY(-50%);
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-ink-faint;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    padding: 0.1rem 0.4rem;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color $transition-fast, background $transition-fast;
-
-    &:hover { color: $c-accent; background: rgba(92, 61, 46, 0.08); }
-  }
-
-  // ── 노드 클릭 → 플로팅 내용 카드 (portal → body, 노드 옆에 큼직하게) ──
-  &__float-card {
-    position: fixed;
-    z-index: 2000;
-    width: min(24rem, calc(100vw - 2rem));
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-left: 0.2rem solid $c-accent;
-    border-radius: $radius-md;
-    box-shadow: 0 0.75rem 2.5rem rgba(44, 36, 22, 0.28);
-    padding: $sp-3;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  &__float-card-head {
-    display: flex;
-    align-items: flex-start;
-    gap: $sp-2;
-  }
-
-  &__float-card-title {
-    flex: 1;
-    font-size: $fs-step-1;
-    font-weight: $fw-semibold;
-    color: $c-ink;
-  }
-
-  &__float-card-close {
-    flex-shrink: 0;
-    border: none;
-    background: transparent;
-    color: $c-ink-faint;
-    font-size: 0.8rem;
-    padding: 0.2rem;
-    cursor: pointer;
-
-    &:hover { color: $c-ink; }
-  }
-
-  &__float-card-summary {
-    font-size: $fs-step-0;
-    color: $c-ink;
-    line-height: 1.55;
-    white-space: pre-line; // CLEAR 프레임 줄바꿈 유지
-  }
-
-  // CLEAR 섹션을 라벨로 명확히 구분해 표시
-  &__float-card-clear {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  &__float-card-sec {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  &__float-card-sec-label {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-accent;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  &__float-card-sec-text {
-    font-size: $fs-step-0;
-    color: $c-ink;
-    line-height: 1.5;
-    white-space: pre-line;
-  }
-
-  &__float-card-empty {
-    font-size: $fs-step--1;
-    color: $c-ink-faint;
-  }
-
-  &__float-card-foot {
-    display: flex;
-  }
-
-  &__float-card-page {
-    border: $border-thin solid $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-accent;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-    transition: border-color $transition-fast;
-
-    &:hover { border-color: $c-accent; }
-  }
-
-  // ── 트리 전체화면 (뷰어 전체화면처럼 — 줌 가능) ──
-  &__fullscreen {
-    position: fixed;
-    inset: 0;
-    z-index: 1900;
-    background: $c-paper;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-    padding-block: calc(var(--safe-top) + #{$sp-2}) calc(var(--safe-bottom) + #{$sp-2});
-    padding-inline: calc(var(--safe-left) + #{$sp-3}) calc(var(--safe-right) + #{$sp-3});
-  }
-
-  &__fullscreen-bar {
-    display: flex;
-    align-items: center;
-    gap: $sp-2;
-    flex-shrink: 0;
-  }
-
-  &__fullscreen-title {
-    flex: 1;
+  .kn-row > div {
     min-width: 0;
-    font-size: $fs-step-1;
-    font-weight: $fw-semibold;
-    color: $c-ink;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__fullscreen-zoom {
-    min-width: 3rem;
-    text-align: center;
-    font-size: $fs-step--1;
-    color: $c-ink-soft;
-  }
-
-  &__fullscreen-scroll {
-    flex: 1;
-    min-height: 0;
-    background: transparent;
-  }
-
-  // ── 트리 구조: 접기 토글 + 클래식 org-chart 커넥터 ──
-  // 기하: 가이드 라인은 자식 컨테이너 왼쪽 0.9rem(엘보 폭) 밖에,
-  // 아이템 세그먼트는 풀 높이로 이어지고 마지막 자식은 └로 트림.
-  &__item {
-    position: relative;
-    margin-top: 0.35rem;      // 노드 사이 수직 여백 (__row의 margin 대체)
-  }
-
-  &__group > &__item:first-child {
-    margin-top: 0;
-  }
-
-  &__toggle {
-    flex-shrink: 0;
-    width: 1.4rem;
-    height: 1.4rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: $radius-sm;
-    background: transparent;
-    color: $c-ink-faint;
-    font-size: 0.65rem;
-    cursor: pointer;
-
-    &:hover { background: $c-page-dark; color: $c-ink; }
-  }
-
-  &__toggle-spacer {
-    flex-shrink: 0;
-    width: 1.4rem;
-    display: inline-block;
-  }
-
-  &__children {
-    margin-left: 1.65rem; // 인덴트 (가이드 0.75rem + 엘보 0.9rem)
-  }
-
-  // 자식 아이템: 가이드 세로선(풀 높이) + 가로 엘보
-  &__children > &__item {
-    // 세로 가이드: 아이템 전체 높이 — 형제끼리 이어져 하나의 선이 됨
-    &::before {
-      content: '';
-      position: absolute;
-      left: -0.9rem;
-      top: 0;
-      bottom: 0;
-      border-left: $border-thin solid $guide-color;
-      pointer-events: none;
-    }
-
-    // 첫 자식: 부모 알약 바로 아래까지 끌어올려 끊김 없이 연결
-    &:first-child::before {
-      top: -0.35rem;
-    }
-
-    // 가로 엘보: 가이드 → 알약 중앙
-    > .concepts__row::before {
-      content: '';
-      position: absolute;
-      left: -0.9rem;
-      top: 50%;
-      width: 0.9rem;
-      border-top: $border-thin solid $guide-color;
-      pointer-events: none;
-    }
-
-    // 마지막 자식: └ 트림 — 선이 알약 중앙에서 멈춤 (밑으로 흐르는 꼬리 없음)
-    &--last {
-      &::before { display: none; }
-
-      > .concepts__row::after {
-        content: '';
-        position: absolute;
-        left: -0.9rem;
-        top: -0.35rem;              // 위 여백(형제 사이 공간) 포함
-        height: calc(50% + 0.35rem);
-        border-left: $border-thin solid $guide-color;
-        pointer-events: none;
-      }
-    }
-  }
-
-  // ── 🧠 Test 모드 (회상 연습) ──
-  &__test-btn {
-    border: $border-thin solid $c-rule;
-    border-radius: 999px;
-    background: transparent;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-    transition: border-color $transition-fast, color $transition-fast;
-
-    &:hover { border-color: $c-accent; color: $c-accent; }
-  }
-
-  &__test-bar {
-    display: flex;
-    align-items: center;
-    gap: $sp-2;
-    flex-wrap: wrap;
-  }
-
-  &__test-bar-count {
-    font-size: $fs-step--1;
-    color: $c-ink-soft;
-  }
-
-  &__test-bar-actions {
-    display: flex;
-    gap: $sp-1;
-    margin-left: auto;
-  }
-
-  // 빈칸(점선) → 채워짐(실선) → 채점(✓/✗ 테두리)
-  &__row--test {
-    cursor: pointer;
-
-    &.concepts__row--blank {
-      border-style: dashed;
-      border-color: $c-rule-light;
-    }
-
-    &.concepts__row--correct { border-color: #3d5a40; }
-    &.concepts__row--wrong { border-color: #b5433a; }
-  }
-
-  &__row--blank .concepts__name::before {
-    content: '· · ·';
-    color: $c-ink-faint;
-  }
-
-  &__test-mark {
-    flex-shrink: 0;
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-
-    &--ok { color: #3d5a40; }
-    &--no { color: #b5433a; }
-  }
-
-  &__test-label {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  &__test-you {
-    font-size: $fs-step--2;
-    color: #b5433a;
-  }
-
-  // Detail test — 요약 정확 재타이핑 입력/채점
-  &__test-detail-input {
-    margin: 0.3rem 0 0.3rem 2.6rem;
-    display: block;
-    width: min(100%, 36rem);
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: $c-page;
-    color: $c-ink;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    line-height: 1.5;
-    padding: $sp-2;
-    resize: vertical;
-
-    &:focus { border-color: $c-accent; outline: none; }
-  }
-
-  // Detail test — 섹션별 입력 (Core/Example/Antithesis/Restate)
-  &__test-sections {
-    margin: 0.3rem 0 0 2.6rem;
-    width: min(100%, 36rem);
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  &__test-section {
-    display: flex;
-    align-items: flex-start;
-    gap: $sp-2;
-  }
-
-  &__test-section-key {
-    flex: 0 0 5.2rem;
-    padding-top: 0.4rem;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $c-ink-faint;
-  }
-
-  &__test-section-input {
-    flex: 1;
-    min-width: 0;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: $c-page;
-    color: $c-ink;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    line-height: 1.5;
-    padding: 0.35rem 0.5rem;
-
-    &:focus { border-color: $c-accent; outline: none; }
-  }
-
-  &__test-detail {
-    margin: 0.3rem 0 0 2.6rem;
-    max-width: 36rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  &__test-detail-answer {
-    font-size: $fs-step--1;
-    color: $c-ink;
-    line-height: 1.5;
-    white-space: pre-line;
-  }
-
-  &__test-detail-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.15rem 0.5rem;
-    font-size: $fs-step--1;
-    line-height: 1.5;
-
-    &--ok .concepts__test-detail-mark { color: #3d5a40; }
-    &--no .concepts__test-detail-mark { color: #b5433a; }
-  }
-
-  &__test-detail-mark { flex-shrink: 0; font-weight: $fw-semibold; }
-
-  &__test-detail-key {
-    flex: 0 0 auto;
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $c-ink-faint;
-  }
-
-  &__test-detail-model {
-    color: $c-ink;
-    white-space: pre-line;
-  }
-
-  &__test-detail-you {
-    flex-basis: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    font-size: $fs-step--1;
-    color: #b5433a;
-    white-space: pre-line;
-  }
-
-  &__test-detail-you-label {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: $c-ink-faint;
-  }
-
-  // ── 드래그 앤 드롭 피드백 ──
-  &__row--dragging { opacity: 0.4; }
-
-  &__row--drop-before { box-shadow: inset 0 0.15rem 0 $c-accent; }
-  &__row--drop-after { box-shadow: inset 0 -0.15rem 0 $c-accent; }
-  &__row--drop-inside {
-    outline: 0.125rem solid $c-accent;
-    outline-offset: -0.125rem;
-    background: rgba(92, 61, 46, 0.08);
-  }
-
-  // ── 인라인 자식 추가 입력 (노드와 같은 알약 스타일) ──
-  &__add-child {
-    margin: 0.3rem 0 0.3rem 2.6rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-
-    input {
-      display: block;
-      width: min(100%, 20rem);
-      border: $border-thin solid $c-rule;
-      border-radius: 999px;
-      background: $c-page;
-      color: $c-ink;
-      font-family: $ff;
-      font-size: $fs-step--2;
-      padding: 0.35rem 0.9rem;
-      box-shadow: 0 0.0625rem 0.125rem rgba(44, 36, 22, 0.06);
-
-      &:focus {
-        border-color: $c-accent;
-        outline: none;
-        box-shadow: 0 0.0625rem 0.25rem rgba(92, 61, 46, 0.18);
-      }
-    }
-
-    &-cancel {
-      flex-shrink: 0;
-      width: 1.6rem;
-      height: 1.6rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: $border-thin solid $c-rule;
-      border-radius: 50%;
-      background: transparent;
-      color: $c-ink-faint;
-      font-size: 0.7rem;
-      cursor: pointer;
-      transition: border-color $transition-fast, color $transition-fast;
-
-      &:hover { border-color: $c-error; color: $c-error; }
-    }
-  }
-
-  &__editor {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-    padding: $sp-3;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    max-width: 48rem; // 노드와 어울리는 폭으로 제한
-
-    &-label, &-page {
-      border: $border-thin solid $c-rule;
-      border-radius: $radius-md;
-      background: $c-page;
-      color: $c-ink;
-      font-family: $ff;
-      font-size: $fs-step--1;
-      padding: $sp-2;
-      resize: vertical;
-
-      &:focus { border-color: $c-accent; outline: none; }
-    }
-
-    // CLEAR 프레임 5개 선택 입력 — 넉넉한 textarea, 저장 시 Summary로 병합
-    &-clear {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    &-clear-row {
-      display: flex;
-      align-items: flex-start;
-      gap: $sp-2;
-    }
-
-    &-clear-label {
-      flex-shrink: 0;
-      width: 5.5rem;
-      font-size: $fs-step--2;
-      color: $c-ink-faint;
-      text-align: right;
-      padding-top: $sp-2;
-    }
-
-    &-clear-input {
-      flex: 1;
-      min-width: 0;
-      border: $border-thin solid $c-rule;
-      border-radius: $radius-md;
-      background: $c-page;
-      color: $c-ink;
-      font-family: $ff;
-      font-size: $fs-step--1;
-      line-height: 1.5;
-      padding: $sp-2;
-      min-height: 3.4rem;
-      resize: vertical;
-
-      &:focus { border-color: $c-accent; outline: none; }
-    }
-
-    &-row {
-      display: flex;
-      gap: $sp-2;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    &-status {
-      display: flex;
-      gap: 0.25rem;
-    }
-
-    &-page {
-      width: 4.5rem;
-    }
-
-    &-parent {
-      flex: 1;
-      min-width: 12rem;
-      max-width: 100%;
-
-      // 공용 ConceptParentPicker 목록을 입력 박스처럼 감싼다
-      .concept-input__parents {
-        border: $border-thin solid $c-rule;
-        border-radius: $radius-md;
-        background: $c-page;
-        padding: $sp-1;
-      }
-    }
-
-    &-actions {
-      display: flex;
-      gap: $sp-2;
-      justify-content: flex-end;
-      align-items: center;
-    }
-  }
-
-  &__editor--inline {
-    margin: 0.3rem 0 0.5rem 2.6rem; // 상태 점 아래 정렬
-    box-shadow: 0 0.25rem 1rem rgba(44, 36, 22, 0.12);
-  }
-
-  &__editor-child,
-  &__editor-delete {
-    border-radius: $radius-md;
-    background: transparent;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-  }
-
-  &__editor-child {
-    border: $border-thin solid $c-accent;
-    color: $c-accent;
-
-    &:hover { background: rgba(92, 61, 46, 0.1); }
-  }
-
-  &__editor-delete {
-    border: $border-thin solid $c-error;
-    color: $c-error;
-
-    &:hover { background: rgba(181, 67, 58, 0.1); }
-  }
-
-  &__editor-spacer { flex: 1; }
-
-  &__editor-gate {
-    font-size: $fs-step--1;
-    color: #b5433a;
-    white-space: nowrap;
-
-    &--ok { color: #3d5a40; }
-  }
-
-  &__save {
-    border: none;
-    border-radius: $radius-md;
-    background: $c-accent;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  }
-
-  &__cancel {
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: transparent;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    padding: $sp-1 $sp-3;
-    cursor: pointer;
-  }
-}
-
-// ============================================================
-// 풀스크린 전용 편집 시트 — 트리 캔버스 폭을 건드리지 않는 바닥 플로팅 패널
-// (인라인 편집기는 캔버스 폭을 키워 모바일에서 가로 스크롤/입력 잘림 유발)
-// ⚠️ 시트는 portal(→body)의 오버레이 안에 렌더되므로 최상위 선택자 필요
-// ============================================================
-.concepts__editor.concepts__editor--sheet {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc($sp-4 + env(safe-area-inset-bottom, 0px));
-  z-index: 2001;
-  width: calc(100% - 2rem);
-  max-height: min(62dvh, 36rem);
-  overflow-y: auto;
-  margin: 0;
-  box-shadow: 0 1rem 3rem rgba(44, 36, 22, 0.35);
-}
-
-// ============================================================
-// 모바일: 편집기 액션 행 줄바꿈 — ＋Add child / ×Delete가
-// 긴 게이트 메시지에 밀려 잘리지 않게 한다
-// ============================================================
-@media (max-width: 767px) {
-  .concepts__editor-actions {
-    flex-wrap: wrap;
-  }
-
-  // 게이트 메시지는 통째로 마지막 줄로 (버튼 행을 밀어내 잘림 방지)
-  .concepts__editor-gate {
-    flex: 1 1 100%;
-    order: 10;
-    white-space: normal;
-  }
-}
-
-// ============================================================
-// KaTeX 수식 (Concepts) — 넘치면 가로 스크롤 (스크롤바 숨김)
-// 플로팅 카드는 portal(→body)이라 최상위 선택자로 지정
-// ============================================================
-.concepts__group,
-.concepts__float-card,
-.concepts__test-detail {
-  .katex-display {
-    display: block;
-    margin: $sp-2 0;
     max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
+  }
+  .kn-row small {
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .kn-tools,
+  .kn-actions {
+    margin: 1rem 0;
+  }
+  .kn-tools > :is(input, select) {
+    flex: 1 1 9rem;
+    width: 0;
+  }
+  .kn-tools input {
+    flex-grow: 2;
+  }
+  .kn-empty {
+    text-align: center;
+    max-width: 35rem;
+    margin: 7vh auto;
+  }
+  .kn-browser {
+    min-width: 0;
+  }
+  .kn-browse {
+    display: none;
+  }
+  .kn-explore {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr) minmax(16rem, 1.4fr);
+    gap: var(--pad);
+    align-items: start;
+  }
+  .kn-explore > section,
+  .kn-inspect {
+    min-width: 0;
+  }
+  .kn-explore .kn-tools {
+    margin-top: 0.5rem;
+  }
+  .kn-explore .kn-list {
+    max-height: 68vh;
+    overflow: auto;
+    padding: 0.3rem;
+  }
+  .kn-inspect {
+    padding: 1.2rem;
+  }
+  .kn-inspect > small,
+  .kn-note small {
+    display: block;
+    margin: 0.7rem 0 0.4rem;
+  }
+  .kn-inspect h2 {
+    font-size: 1.55rem;
+  }
+  .kn-note small {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .kn-note button {
+    margin-top: 1rem;
+    text-align: left;
+  }
+  .kn-problem {
+    flex-wrap: nowrap;
+  }
+  .kn-problem button:first-child {
+    text-align: left;
+  }
+  .kn-map {
+    border: $line;
+    border-radius: 1rem;
+    background:
+      radial-gradient(#d5dacd 1px, transparent 1.15px) 0 0/16px 16px,
+      #f5f6ef;
+    overflow: hidden;
+    > div {
+      position: relative;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      color: #829b86;
+    }
+    button {
+      border: 1px solid #a4b7a5;
+      background: $c-page;
+      box-shadow: 0 3px 6px #26372c0a;
+      max-height: 4.6rem;
+      overflow: auto;
+      padding: 0.65rem 0.3rem;
+    }
+    .kn-center,
+    .kn-branch,
+    p {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .kn-center {
+      left: 2%;
+      width: 25%;
+      background: $green;
+      color: white;
+    }
+    .kn-branch {
+      left: 36%;
+      width: 62%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kn-branch button {
+      width: 44%;
+    }
+    .kn-branch .kn-verb {
+      border-radius: 2rem;
+      background: #f4f2e5;
+      color: #775128;
+      border-color: #d7c9aa;
+      font-size: 0.8rem;
+      width: 49%;
+    }
+    p {
+      left: 38%;
+      margin: 0;
+      width: 56%;
+      color: $green;
+    }
+    footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: $c-page;
+    }
+  }
+  .kn-recall {
+    max-width: 49rem;
+  }
+  .kn-recall h2 {
+    margin: 1rem 0;
+  }
+  .kn-recall progress {
+    display: block;
+    accent-color: $green;
+    width: 100%;
+    height: 0.55rem;
+    margin-bottom: 1.35rem;
+  }
+  .kn-recall aside {
+    margin-top: 1rem;
+  }
+  .kn-ratings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .kn-ratings button {
+    border: $line;
+    padding: 0.8rem 0.2rem;
+  }
+  .kn-ratings span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 400;
+    margin-top: 0.3rem;
+  }
+  .kn-dialog {
+    margin: auto;
+    width: min(38rem, 95vw);
+    color: $c-ink;
+    padding: 0;
+    max-height: 94dvh;
+  }
+  .kn-dialog::backdrop {
+    background: rgba(34, 36, 26, 0.42);
+  }
+  .kn-dialog form {
+    display: flex;
+    flex-direction: column;
+    max-height: 91dvh;
+  }
+  .kn-dialog header,
+  .kn-dialog footer {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.35rem;
+    flex: none;
+  }
+  .kn-dialog header {
+    justify-content: space-between;
+    border-bottom: $line;
+  }
+  .kn-dialog h2 {
+    font-size: 1.55rem;
+  }
+  .kn-dialog footer {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    border-top: $line;
+  }
+  .kn-fields {
+    padding: 1.35rem;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .kn-fields blockquote {
+    max-height: 8rem;
+    overflow: auto;
+    color: $c-ink-soft;
+  }
+  .kn-pair {
+    flex-wrap: nowrap;
+    align-items: end;
+  }
+  .kn-pair label {
+    flex: 1;
+  }
+  @media (max-width: 62rem) {
+    .kn-explore {
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.52fr);
+    }
+    .kn-browser {
+      grid-column: 1/-1;
+    }
+    .kn-browse {
+      display: block;
+    }
+    .kn-browser:not(.is-open) .kn-list {
       display: none;
     }
+    .kn-explore .kn-list {
+      max-height: 18rem;
+    }
+    .kn-bar nav button {
+      padding-inline: 0.7rem;
+    }
   }
-
-  .katex {
-    font-size: 1.05em;
-    max-width: 100%;
+  @media (max-width: 46rem) {
+    .kn-bar {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.6rem var(--pad);
+    }
+    .kn-bar nav {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0;
+    }
+    .kn-bar nav button {
+      flex: auto;
+      padding: 0.45rem 0.25rem;
+    }
+    .kn-grid,
+    .kn-split,
+    .kn-explore {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .kn-hero > div {
+      width: 100%;
+    }
+    .kn-art {
+      width: 8rem;
+      right: -1rem;
+      bottom: -1rem;
+      opacity: 0.24;
+    }
+    .kn-grid .kn-activity {
+      grid-template-columns: auto 1fr;
+      gap: 0.2rem 1rem;
+      padding: 1rem;
+    }
+    .kn-activity svg {
+      grid-row: span 2;
+      align-self: center;
+    }
+    .kn-stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kn-stats button {
+      padding: 0.4rem;
+    }
+    .kn-body .kn-row {
+      padding: 0.7rem 0.2rem;
+    }
+    .kn-ratings {
+      grid-template-columns: 1fr 1fr;
+    }
+    .kn-fields,
+    .kn-dialog header,
+    .kn-dialog footer {
+      padding: 0.9rem;
+    }
+    .kn-map button {
+      font-size: 0.8rem;
+    }
+    .kn-explore .kn-line {
+      margin: 0 0 0.5rem;
+    }
+    .kn-explore .kn-line > div {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
   }
 }

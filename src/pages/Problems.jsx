@@ -112,7 +112,7 @@ export default function Problems() {
                 role="button"
                 tabIndex={0}
                 onClick={() => openProblem(p)}
-                onKeyDown={(e) => { if (e.key === 'Enter') openProblem(p); }}
+                onKeyDown={(e) => { if (e.target === e.currentTarget && e.key === 'Enter') openProblem(p); }}
                 title="Open in Viewer"
               >
                 <span className="problems__status" aria-hidden>{p.status === 'solved' ? '✓' : '✗'}</span>
@@ -128,6 +128,12 @@ export default function Problems() {
                   )}
                   {p.attempts} trie{p.attempts === 1 ? '' : 's'} · {p.wrong_count} wrong · {timeAgo(p.updated_at)}
                 </span>
+                <button
+                  className="problems__solve"
+                  title="Link to a concept or connection"
+                  aria-label="Link to a concept or connection"
+                  onClick={(e) => { e.stopPropagation(); navigate('/concepts', { state: { problem: p.id } }); }}
+                >＋</button>
                 <button
                   className="problems__solve"
                   title="Mark as solved"

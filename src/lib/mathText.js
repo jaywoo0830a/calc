@@ -2,11 +2,11 @@
 // mathText — plain text → HTML with KaTeX math rendering
 // $...$ (inline) and $$...$$ (display) segments are rendered via KaTeX;
 // all other text is HTML-escaped, so the result is safe to inject with
-// dangerouslySetInnerHTML. Used by Concepts (labels / CLEAR notes).
+// dangerouslySetInnerHTML. Used by Concepts (labels and notes).
 // ═══════════════════════════════════════════════════════════════
 import katex from 'katex';
 
-const KATEX_OPTS = { throwOnError: false, trust: true, strict: false };
+const KATEX_OPTS = { throwOnError: false, trust: false, strict: false };
 
 /** HTML 이스케이프 — 비수식 텍스트는 그대로 이스케이프해 안전하게 주입 */
 function escapeHtml(s) {

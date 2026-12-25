@@ -1,3 +1,4 @@
+import { registerKnowledge } from './knowledge.js';
 import express from 'express';
 import multer from 'multer';
 import yauzl from 'yauzl';
@@ -9,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-import { problems, archives, archivesDir, vocab, vocabAliases, annotations, bookmarks, concepts, pdfPosition, practice } from './db.js';
+import { knowledge, problems, archives, archivesDir, vocab, vocabAliases, annotations, bookmarks, pdfPosition, practice } from './db.js';
 import { CONFIG } from './config.js';
 const app = express();
 // 이미지 주석(dataURL) 수용 한도 — 10MB 바이너리 ≈ 13.4MB base64 + 여유
@@ -707,73 +708,10 @@ app.delete('/bookmarks', requireClearToken, (req, res) => {
   }
 });
 
-// ── 🧭 개념 노드 (concepts) — 클라우드 동기화 ─────────────────────────────────
-// file 파라미터가 없으면 전체 문서의 노드 반환 (Concepts 탭용)
-app.get('/concepts', (req, res) => {
-  try {
-    const file = String(req.query.file || '');
-    res.json(concepts.list(file));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 // ── 📒 요약 주석 모아보기 (Summaries 탭용 — 전체 문서, 범위순) ─────────────────
 app.get('/summaries', (req, res) => {
   try {
     res.json(annotations.listSummaries());
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// 실시간 동기화용 경량 메타 (id·updatedAt + 삭제 톰스톤)
-app.get('/concepts/meta', (req, res) => {
-  try {
-    const file = String(req.query.file || '');
-    if (!file) return res.status(400).json({ error: 'file query param required' });
-    res.json(concepts.meta(file));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.post('/concepts', (req, res) => {
-  try {
-    const { id, filePath, label, summary, status, parentId, pageNumber, order } = req.body || {};
-    if (!id || !filePath) return res.status(400).json({ error: 'id and filePath required' });
-    if (!String(label || '').trim()) return res.status(400).json({ error: 'label required' });
-    res.json(concepts.upsert({
-      id: String(id).slice(0, 120),
-      filePath: String(filePath),
-      label: String(label),
-      summary: String(summary || ''),
-      status: String(status || '○'),
-      parentId: parentId ? String(parentId) : '',
-      pageNumber: Number(pageNumber) || 1,
-      order: Number(order) || 0,
-    }));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.delete('/concepts/:id', (req, res) => {
-  try {
-    concepts.remove(req.params.id);
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// 특정 파일의 개념 노드 전체 삭제 (파괴적 — 비밀번호 토큰 필요)
-app.delete('/concepts', requireClearToken, (req, res) => {
-  try {
-    const file = String(req.query.file || '');
-    if (!file) return res.status(400).json({ error: 'file query param required' });
-    concepts.removeByFile(file);
-    res.json({ ok: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -947,55 +885,7 @@ app.post('/practice/exec', async (req, res) => {
   }
 });
 
-// ── 🧠 의미 유사도 채점 — mdbr-leaf-mt (MongoDB, transformers.js ONNX, 첫 호출 시 모델 로드) ──
-let embedder = null;
-let embedderLoading = null;
-
-async function getEmbedder() {
-  if (embedder) return embedder;
-  if (!embedderLoading) {
-    embedderLoading = (async () => {
-      const { pipeline, env } = await import('@huggingface/transformers');
-      if (process.env.MODELS_DIR) env.cacheDir = process.env.MODELS_DIR;
-      console.log('[score] loading mdbr-leaf-mt …');
-      const pipe = await pipeline('feature-extraction', 'onnx-community/mdbr-leaf-mt-ONNX', { dtype: 'q8' });
-      console.log('[score] mdbr-leaf-mt ready');
-      embedder = pipe;
-      return pipe;
-    })().catch((e) => { embedderLoading = null; throw e; });
-  }
-  return embedderLoading;
-}
-
-// [{ want, got }] → 코사인 유사도 배열 (normalize → 내적). 서버 불가 시 503 → 클라는 로컬 휴리스틱 폴백.
-app.post('/concepts/score', async (req, res) => {
-  try {
-    const pairs = (req.body || {}).pairs;
-    if (!Array.isArray(pairs) || pairs.length === 0 || pairs.length > 100) {
-      return res.status(400).json({ error: 'pairs required (1–100)' });
-    }
-    const texts = [];
-    for (const p of pairs) {
-      const want = String((p && p.want) || '').trim();
-      const got = String((p && p.got) || '').trim();
-      if (!want || !got) return res.status(400).json({ error: 'each pair needs non-empty want/got' });
-      texts.push(want, got);
-    }
-    const pipe = await getEmbedder();
-    const out = await pipe(texts, { pooling: 'mean', normalize: true });
-    const vecs = out.tolist();
-    const scores = pairs.map((_, i) => {
-      const a = vecs[i * 2];
-      const b = vecs[i * 2 + 1];
-      let dot = 0;
-      for (let j = 0; j < a.length; j++) dot += a[j] * b[j];
-      return Math.min(1, Math.max(0, dot));
-    });
-    res.json({ scores });
-  } catch (e) {
-    res.status(503).json({ error: String((e && e.message) || e) });
-  }
-});
+registerKnowledge(app, knowledge, requireClearToken);
 
 // health check
 app.get('/health', (_, res) => res.json({ ok: true }));

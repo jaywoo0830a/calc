@@ -2,7 +2,7 @@
 
 // ============================================================
 // Block: concept-input — 재사용 개념 입력 박스 (알약 스타일)
-// PDF 캡처 바 · Concepts 탭 등에서 공용
+// PDF 캡처 바
 // ============================================================
 
 .concept-input {
@@ -30,50 +30,6 @@
       border-color: $c-accent;
       outline: none;
       box-shadow: 0 0.0625rem 0.25rem rgba(92, 61, 46, 0.18);
-    }
-  }
-
-  // ── 부모 선택 — 세로 스크롤 리스트 (셀렉트 대체, 터치 친화) ──
-  &__parents {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    max-height: 10rem;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch; // iOS 모멘텀 스크롤
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    padding-right: $sp-1; // 스크롤바 여유
-  }
-
-  &__parent-chip {
-    flex-shrink: 0;
-    width: 100%;
-    text-align: left;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    border: $border-thin solid transparent;
-    border-radius: $radius-sm;
-    background: transparent;
-    color: $c-ink-soft;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    padding: $sp-1 $sp-2;
-    cursor: pointer;
-    transition: background $transition-fast, color $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-page-dark;
-        color: $c-ink;
-      }
-    }
-
-    &--active {
-      background: $c-accent;
-      color: $c-ink-inverse;
-      font-weight: $fw-semibold;
     }
   }
 

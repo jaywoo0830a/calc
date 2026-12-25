@@ -34,16 +34,13 @@ export default function useViewerLinks(view, open, openProblem, navSeq) {
       if (problem) return openProblem(problem);
       const target = concept || summary;
       if (!target.filePath) return;
-      const opened = await open({
+      await open({
         lookup: concept ? 'concept' : 'summary',
         path: target.filePath,
+        archiveId: concept?.archiveId,
+        jump: concept?.ref ? { doc_path: target.filePath, ref: concept.ref, text: concept.quote } : undefined,
         page: Number(target.pageNumber) || 1,
       });
-      if (opened && concept?.fullscreen)
-        requestAnimationFrame(() => {
-          if (navSeq.current === seq + 1)
-            window.dispatchEvent(new CustomEvent('viewer:enter-pdf-fullscreen'));
-        });
     }, 400);
     return () => clearTimeout(timer);
   }, [open, openProblem, navSeq]);
