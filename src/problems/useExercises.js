@@ -20,10 +20,12 @@ export function useExercises(requireClear) {
     seq = useRef(0),
     lock = useRef(false);
   const navigate = useNavigate();
+  const readFailed = useRef(false);
   const refresh = useCallback(async () => {
     if (lock.current) return;
     const current = ++seq.current;
     fail('');
+    readFailed.current = false;
     load(true);
     retry.current = null;
     notify(null);
@@ -35,16 +37,24 @@ export function useExercises(requireClear) {
         setKnowledge(k);
       }
     } catch (e) {
-      if (seq.current === current) fail(e.message);
+      if (seq.current === current) {
+        readFailed.current = true;
+        fail(e.message);
+      }
     } finally {
       if (seq.current === current) load(false);
     }
   }, []);
   useEffect(() => {
     refresh();
+    const reconnect = () => {
+      if (readFailed.current && !retry.current) refresh();
+    };
+    window.addEventListener('online', reconnect);
     const t = setInterval(() => tick(Date.now()), 20000);
     return () => {
       seq.current++;
+      window.removeEventListener('online', reconnect);
       clearInterval(t);
     };
   }, [refresh]);
@@ -57,6 +67,7 @@ export function useExercises(requireClear) {
     if (lock.current) return;
     // A retry must reuse the original key even when the first response was lost.
     const payload = body.requestId ? body : { ...body, requestId: nonce() };
+    readFailed.current = false;
     lock.current = true;
     wait(true);
     fail('');
@@ -121,6 +132,7 @@ export function useExercises(requireClear) {
     if (!confirm('Delete this problem and all its attempts?')) return;
     requireClear('Delete problem', async () => {
       if (lock.current) return;
+      readFailed.current = false;
       lock.current = true;
       wait(true);
       try {
@@ -152,6 +164,7 @@ export function useExercises(requireClear) {
     busy,
     loading,
     error,
+    readFailed: readFailed.current,
     refresh,
     repeat: retry.current,
     active,

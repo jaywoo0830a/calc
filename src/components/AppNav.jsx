@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AppOptions, AppIndicator } from '../pwa/AppOptions.jsx';
 import { NavLink } from 'react-router-dom';
 
 // ============================================================
@@ -109,7 +110,7 @@ export default function AppNav() {
           title="More"
           onClick={toggle}
         >
-          ⋯
+          ⋯<AppIndicator />
         </button>
       </div>
       {open && pos && createPortal(
@@ -133,6 +134,7 @@ export default function AppNav() {
               {t.label}
             </NavLink>
           ))}
+          <AppOptions close={close} />
         </div>,
         document.body
       )}

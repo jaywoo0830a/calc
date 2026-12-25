@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { renderMathText } from '../lib/mathText.js';
 import { sourceOf, when } from './model.js';
 export function MathNote({ children }) {

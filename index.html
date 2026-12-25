@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, user-scalable=yes, interactive-widget=resizes-content" />
-    <meta name="description" content="A high-precision (32-digit) calculator with PDF viewer and annotation tools. Installable as a PWA for offline use." />
+    <meta name="description" content="Calculate, read PDFs and Markdown, explore relations and review problems." />
     <meta name="color-scheme" content="light" />
     <title>Calc — High Precision (32 digits)</title>
 
@@ -12,14 +12,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Calc" />
-    <meta name="apple-touch-fullscreen" content="yes" />
     <meta name="theme-color" content="#f8f4eb" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
+    <link rel="icon" sizes="192x192" href="/icons/icon-192.png" />
+    <style>html { background:#f8f4eb; color:#2c2416 } #root:empty { min-height:100dvh; background:url(/favicon.svg) center/3rem no-repeat }</style>
 
     <!-- Platform detection: adds .is-ios / .is-android / .is-chrome to <html> -->
     <script>
@@ -33,7 +31,6 @@
         if (android) cls.add('is-android');
         if (chrome)  cls.add('is-chrome');
         if (!iOS && !android) cls.add('is-desktop');
-        // iOS PWA: hide URL bar via minimal-ui
         if (iOS && !('standalone' in navigator && navigator.standalone)) {
           cls.add('is-ios-browser');
         }
@@ -41,6 +38,7 @@
     </script>
   </head>
   <body>
+    <noscript>JavaScript is required to run Calc.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

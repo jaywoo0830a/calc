@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useOutlet } from 'react-router-dom';
 import AppLayout from '../components/AppLayout.jsx';

@@ -13,7 +13,13 @@ export function getClearToken() {
 async function request(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   if (options.method === 'DELETE' && clearToken) headers['X-Clear-Token'] = clearToken;
-  const res = await fetch(BASE + path, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(BASE + path, { ...options, headers });
+  } catch (cause) {
+    if (options.method || cause.name === 'AbortError') throw cause;
+    throw new Error('Could not reach the server. Check your connection and try again.');
+  }
   if (!res.ok) {
     // 토큰 무효(서버 재시작 등)면 폐기 — 다음 파괴적 작업에서 다시 비밀번호 확인
     if (options.method === 'DELETE' && res.status === 401) clearToken = null;

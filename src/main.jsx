@@ -1,3 +1,5 @@
+import { registerApp } from './pwa/state.js';
+
 // Resolve any old development worker before importing the React module graph.
 // A stale cached dependency can otherwise prevent this entry point from running.
 async function start() {
@@ -17,7 +19,7 @@ async function start() {
           }
         }
       } else {
-        workers.register('/sw.js').catch(error => console.warn('Offline support unavailable', error));
+        registerApp(workers);
       }
     } catch (error) {
       console.warn('Service worker unavailable', error);

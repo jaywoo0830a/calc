@@ -69,9 +69,10 @@ async function localZipGet(id) {
 async function localZipPut(record) {
   const store = await zipStore('readwrite');
   return new Promise((resolve, reject) => {
-    const req = store.put(record);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
+    const tx = store.transaction;
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error('Local save aborted'));
+    store.put(record);
   });
 }
 async function localZipDelete(id) {
@@ -121,7 +122,11 @@ export async function saveZip(name, blob) {
   } catch {
     // 오프라인/네트워크 장애 → 로컬에만 저장
     const id = 'local_' + Date.now();
-    try { await localZipPut({ id, name, blob, savedAt: new Date().toISOString() }); } catch {}
+    try {
+      await localZipPut({ id, name, blob, savedAt: new Date().toISOString() });
+    } catch {
+      throw new Error('Offline storage failed. Check available device space and try again.');
+    }
     return id;
   }
   if (!res.ok) {

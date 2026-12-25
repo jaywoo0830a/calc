@@ -7,9 +7,9 @@ import ImageOverlay from './ImageOverlay.jsx';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 
-// ── PDF.js worker: CDN (most reliable for Vite production builds) ──
-// Uses the exact pdfjs-dist version bundled with react-pdf
-pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// Use the locally bundled runtime matching react-pdf.
+const runtime = `/pdf-runtime/${pdfjs.version}/`;
+pdfjs.GlobalWorkerOptions.workerSrc = runtime + 'worker.js';
 // 메모화된 PDF 페이지 — 주석 저장 등 부모 상태 변경으로 인한 캔버스 재렌더(깜빡임) 방지.
 // pageNumber/width/textLayer/onRenderSuccess가 바뀔 때만 react-pdf <Page>를 다시 그린다.
 const PdfPageMemo = memo(function PdfPageMemo({ pageNumber, width, textLayer, onRenderSuccess }) {
@@ -61,9 +61,11 @@ export default function PdfCanvas({
   const isIOS = typeof document !== 'undefined' && document.documentElement.classList.contains('is-ios');
   const documentOptions = useMemo(
     () => ({
-      cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version}/cmaps/`,
+      cMapUrl: runtime + 'cmaps/',
       cMapPacked: true,
-      standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
+      standardFontDataUrl: runtime + 'standard_fonts/',
+      wasmUrl: runtime + 'wasm/',
+      iccUrl: runtime + 'iccs/',
     }),
     [],
   );

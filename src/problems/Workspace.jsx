@@ -261,7 +261,10 @@ export default function Workspace({
                 {captureError}
               </div>
             )}
-            {((!review && !draft) || store.error) && <Feedback store={store} />}
+            {/* A failed background read should not cover the document. Keep write errors visible. */}
+            {(!store.readFailed || panel || review || draft) && ((!review && !draft) || store.error) && (
+              <Feedback store={store} />
+            )}
           </div>,
           portal,
         )}

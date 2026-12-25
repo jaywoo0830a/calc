@@ -1,3 +1,4 @@
+import { offlineBuild } from './src/pwa/build.js';
 import { build, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createReadStream, statSync } from 'node:fs';
@@ -91,7 +92,7 @@ function sceneRuntime() {
 }
 
 export default defineConfig({
-  plugins: [sceneRuntime(), serveScanicMlRaw(), react()],
+  plugins: [sceneRuntime(), serveScanicMlRaw(), react(), offlineBuild(rootDir)],
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

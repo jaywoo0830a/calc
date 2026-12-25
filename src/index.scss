@@ -5,6 +5,7 @@
 // ---- 1. Variables & Base ----------------------------------
 @use 'styles/variables';
 @use 'styles/base';
+@use 'styles/pwa';
 
 // ---- 2. 공용 레이아웃 (모든 탭 셸 + 전역 내비) ------------
 @use 'styles/layout';

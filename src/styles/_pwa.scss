@@ -1,0 +1,94 @@
+@use 'variables' as *;
+@each $style in normal, italic {
+  @font-face {
+    font-family: 'Noto Serif';
+    font-style: $style;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../pwa/fonts/noto-serif-latin-wght-#{$style}.woff2') format('woff2');
+  }
+}
+.pwa-item {
+  width: 100%;
+  background: none;
+  text-align: start;
+  border: 0;
+  border-top: 1px solid $c-rule;
+  cursor: pointer;
+}
+.app-nav__more {
+  position: relative;
+}
+.pwa-dot {
+  position: absolute;
+  right: 0.2rem;
+  top: 0.2rem;
+  background: $c-equals;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  outline: 2px solid $c-paper;
+}
+.pwa-loading {
+  padding: 2rem;
+  line-height: 1.65;
+}
+.pwa-dialog {
+  margin: auto;
+  background: $c-page;
+  color: $c-ink;
+  width: min(26rem, 92vw);
+  max-height: 85dvh;
+  padding: 1.25rem;
+  border: 1px solid $c-rule;
+  border-radius: 1rem;
+  font: 1rem/1.6 $ff;
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgba($c-ink, 0.35);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h3 {
+    font-size: 1rem;
+  }
+  section {
+    border-top: 1px solid $c-rule;
+    padding-block: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  p {
+    font-size: 0.9rem;
+    margin-block: 0.4rem;
+    color: $c-ink-soft;
+  }
+  p:empty {
+    display: none;
+  }
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    min-height: 44px;
+    border: 0;
+    border-radius: 0.5rem;
+    background: $c-equals;
+    color: white;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+  header button {
+    background: $c-paper;
+    color: $c-ink;
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+}
