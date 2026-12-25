@@ -298,109 +298,6 @@
     animation: selTriggerIn 0.2s ease;
   }
 
-  // ---- Problems sidebar items (fullscreen 포함 접근) ---------
-  &__problem {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    border: $border-thin solid $c-rule-light;
-    border-radius: $radius-md;
-    margin-bottom: $sp-2;
-    overflow: hidden;
-
-    &--wrong { border-left: 3px solid $c-error; }
-    &--solved { border-left: 3px solid $c-equals; }
-  }
-
-  &__problem-open {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: $sp-2;
-    padding: $sp-2 $sp-3;
-    border: none;
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-    font-family: $ff;
-
-    &:hover { background: $c-page-dark; }
-  }
-
-  &__problem-status {
-    font-size: $fs-step--1;
-    line-height: 1.2;
-    flex-shrink: 0;
-
-    .pdf-annotator__problem--wrong & { color: $c-error; }
-    .pdf-annotator__problem--solved & { color: $c-equals; }
-  }
-
-  &__problem-body {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  &__problem-src {
-    font-size: $fs-step--2;
-    color: $c-ink-faint;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__problem-text {
-    font-size: $fs-step--1;
-    color: $c-ink;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  &__problem-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    padding: $sp-1;
-    flex-shrink: 0;
-  }
-
-  &__problem-solve,
-  &__problem-wrong,
-  &__problem-delete {
-    width: 1.6rem;
-    height: 1.6rem;
-    border: none;
-    border-radius: $radius-sm;
-    background: transparent;
-    cursor: pointer;
-    font-size: $fs-step--1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover { background: $c-page-darker; }
-  }
-
-  &__problem-solve {
-    color: $c-equals;
-    &:hover { color: color.adjust($c-equals, $lightness: -10%, $space: hsl); }
-  }
-
-  &__problem-wrong {
-    color: $c-error;
-    &:hover { color: color.adjust($c-error, $lightness: -10%, $space: hsl); }
-  }
-
-  &__problem-delete {
-    color: $c-ink-faint;
-    &:hover { color: $c-error; }
-  }
-
   // ---- Notes sidebar items (주석 모아보기) ----------------
   &__note {
     display: flex;
@@ -571,9 +468,6 @@
     }
 
     // 문제 상태(스캔 PDF) 코멘트 — ✗/✓ 글리프 색상
-    &--wrong .pdf-annotator__comment-icon { color: $c-error; }
-    &--solved .pdf-annotator__comment-icon { color: $c-equals; }
-
     &--erasable {
       pointer-events: auto;
       cursor: pointer;
@@ -614,43 +508,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 13rem;
-  }
-
-  // 툴팁 안의 ✓/✗ — 코멘트 클릭 시 '한 번 더 풀기' (어두운 툴팁 배경이라 밝은 색)
-  &__comment-status-btn {
-    border: none;
-    background: rgba(248, 244, 235, 0.12);
-    cursor: pointer;
-    font-size: 0.95rem;
-    line-height: 1;
-    padding: 0;
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-weight: $fw-bold;
-    transition: background $transition-fast;
-
-    &--solved {
-      color: #8fd19e;
-      background: rgba(143, 209, 158, 0.16);
-
-      @media (hover: hover) {
-        &:hover { background: rgba(143, 209, 158, 0.34); }
-      }
-    }
-
-    &--wrong {
-      color: #f2a29b;
-      background: rgba(242, 162, 155, 0.16);
-
-      @media (hover: hover) {
-        &:hover { background: rgba(242, 162, 155, 0.34); }
-      }
-    }
   }
 
   // ---- Delete button on annotations -----------------------
@@ -1150,38 +1007,6 @@
           opacity: 0.85;
         }
       }
-    }
-  }
-
-  // ---- 코멘트 문제 상태 선택 칩 (스캔 PDF — 💬 Note / ✗ Wrong / ✓ Solved) ----
-  &__status-chips {
-    display: flex;
-    gap: $sp-1;
-    margin-top: $sp-1;
-  }
-
-  &__status-chip {
-    padding: 0.2rem $sp-2;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-sm;
-    background: $c-page;
-    font-family: $ff;
-    font-size: $fs-step--2;
-    color: $c-ink-soft;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    &--wrong { color: $c-error; }
-    &--solved { color: $c-equals; }
-
-    &--active {
-      border-color: currentColor;
-      background: $c-page-dark;
-      font-weight: $fw-semibold;
-    }
-
-    @media (hover: hover) {
-      &:hover { background: $c-page-dark; }
     }
   }
 

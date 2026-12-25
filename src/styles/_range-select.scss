@@ -66,6 +66,7 @@
   &__bar--fixed {
     position: fixed;
     z-index: 600;
+    overflow-x: auto;
     max-width: calc(100vw - 1.25rem); // 좁은 화면에서도 뷰포트 밖으로 안 나가게
   }
 
@@ -87,7 +88,7 @@
     flex-shrink: 0;
     transition: background 0.15s ease;
 
-    &--solved {
+    &--correct {
       color: $c-equals;
       &:hover { background: rgba(61, 90, 64, 0.16); }
     }

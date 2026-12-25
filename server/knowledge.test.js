@@ -37,7 +37,16 @@ test('creating a connected note is atomic and links reject duplicates', () => {
 });
 test('FSRS persists separately for relationships and concepts, rejects repeat submissions, cleans up dependencies', () => {
   const { source, id, target } = snapshot().edges[0];
-  const problem = problems.upsert({ docId: 'example', text: 'question', ref: '1' }).id;
+  const problem = problems.write({
+    action: 'capture',
+    requestId: 'test',
+    archiveId: 'a',
+    doc_path: 'a.md',
+    kind: 'markdown',
+    text: 'question',
+    ref: '{"start":0,"end":8}',
+    saved: true,
+  }).id;
   const subject = 'e:' + id;
   write('attach', { subject, problem });
   const input = { subject, rating: 'Again', confidence: 'Certain', reps: 0 };

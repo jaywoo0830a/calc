@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { saveAnnotation } from '../../lib/storage.js';
-import { commentProgress } from '../../lib/pdfRecords.js';
 
 export default function CommentEditor({
   draft,
@@ -12,12 +11,11 @@ export default function CommentEditor({
   kbLiftStyle,
 }) {
   const [commentText, setCommentText] = useState(draft.text || '');
-  const [commentStatus, setCommentStatus] = useState(draft.status || '');
   async function submitComment() {
     onClose();
     const editing = !!draft.id;
     const text = editing ? commentText.replace(/\s+/g, ' ').trim() : commentText.trim();
-    if (!text && (editing || !commentStatus)) return;
+    if (!text) return;
     const original = editing ? annotations.find((a) => a.id === draft.id) : null;
     if (editing && !original) return;
     const saved = await saveAnnotation({
@@ -27,7 +25,6 @@ export default function CommentEditor({
       type: 'comment',
       color: original?.color || '#ffc864',
       text,
-      ...commentProgress(original, commentStatus, false),
       rect: original?.rect || { x: draft.x, y: draft.y, w: 0.03, h: 0.03 },
     });
     setAnnotations((prev) =>
@@ -60,37 +57,6 @@ export default function CommentEditor({
             if (e.key === 'Escape') onClose();
           }}
         />
-        <div className="pdf-annotator__status-chips">
-          <button
-            className={
-              'pdf-annotator__status-chip' + (commentStatus === '' ? ' pdf-annotator__status-chip--active' : '')
-            }
-            onClick={() => setCommentStatus('')}
-            title="Plain note"
-          >
-            💬 Note
-          </button>
-          <button
-            className={
-              'pdf-annotator__status-chip pdf-annotator__status-chip--wrong' +
-              (commentStatus === 'wrong' ? ' pdf-annotator__status-chip--active' : '')
-            }
-            onClick={() => setCommentStatus(commentStatus === 'wrong' ? '' : 'wrong')}
-            title="Mark as a wrong problem"
-          >
-            ✗ Wrong
-          </button>
-          <button
-            className={
-              'pdf-annotator__status-chip pdf-annotator__status-chip--solved' +
-              (commentStatus === 'solved' ? ' pdf-annotator__status-chip--active' : '')
-            }
-            onClick={() => setCommentStatus(commentStatus === 'solved' ? '' : 'solved')}
-            title="Mark as a solved problem"
-          >
-            ✓ Solved
-          </button>
-        </div>
         <div className="pdf-annotator__comment-actions">
           <button onClick={submitComment}>Save</button>
           <button onClick={onClose}>Cancel</button>

@@ -157,10 +157,13 @@ export function MapView({ m, n, open, edges, onEdge }) {
     </div>
   );
 }
-function ProblemLinks({ m, subject, edit, save, problem, busy }) {
+function ProblemLinks({ m, subject, edit, save, problem, reviewProblems, busy }) {
   return (
     <>
       <button onClick={() => edit('attach', { subject })}>＋ Problem</button>
+      {!!m.attached.get(subject).length && (
+        <button onClick={() => reviewProblems(m.attached.get(subject))}>Review linked problems →</button>
+      )}
       {m.attached.get(subject).map((p) => (
         <div className="kn-line kn-problem" key={p.id}>
           <button onClick={() => problem(p)}>

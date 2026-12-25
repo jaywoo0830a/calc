@@ -42,12 +42,12 @@ export function createKnowledge(db) {
       rating TEXT NOT NULL, confidence TEXT NOT NULL, reviewedAt TEXT NOT NULL, due TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS concept_review_history ON concept_reviews(subject,reviewedAt DESC);
-    CREATE TABLE IF NOT EXISTS concept_problems (
+    CREATE TABLE IF NOT EXISTS exercise_links (
       subject TEXT NOT NULL REFERENCES concept_cards(subject) ON DELETE CASCADE,
-      problem TEXT NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+      problem TEXT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
       PRIMARY KEY (subject,problem)
     );
-    CREATE INDEX IF NOT EXISTS concept_problem_id ON concept_problems(problem);
+    CREATE INDEX IF NOT EXISTS exercise_link_id ON exercise_links(problem);
   `);
   function ensureCard(subject) {
     check(typeof subject === 'string', 'Invalid review subject.');
@@ -77,7 +77,7 @@ export function createKnowledge(db) {
       edges: db.prepare('SELECT * FROM concept_links ORDER BY updatedAt DESC').all(),
       cards: db.prepare('SELECT subject,due,rating,reps FROM concept_cards WHERE reps>0').all(),
       history: db.prepare('SELECT * FROM concept_reviews ORDER BY id DESC LIMIT 100').all(),
-      attachments: db.prepare('SELECT * FROM concept_problems').all(),
+      attachments: db.prepare('SELECT * FROM exercise_links').all(),
     };
   });
 
@@ -181,8 +181,8 @@ export function createKnowledge(db) {
 
   function attach({ problem, subject }) {
     ensureCard(subject);
-    check(db.prepare('SELECT 1 FROM problems WHERE id=?').get(problem), 'Problem not found.', 404);
-    db.prepare('INSERT OR IGNORE INTO concept_problems VALUES(?,?)').run(subject, problem);
+    check(db.prepare('SELECT 1 FROM exercises WHERE id=?').get(problem), 'Problem not found.', 404);
+    db.prepare('INSERT OR IGNORE INTO exercise_links VALUES(?,?)').run(subject, problem);
   }
   const write = db.transaction((operation, input, now) => {
     let id;
@@ -212,7 +212,7 @@ export function createKnowledge(db) {
         attach(input);
         break;
       case 'detach':
-        db.prepare('DELETE FROM concept_problems WHERE subject=? AND problem=?').run(input.subject, input.problem);
+        db.prepare('DELETE FROM exercise_links WHERE subject=? AND problem=?').run(input.subject, input.problem);
         break;
       case 'remove-link':
         db.prepare('DELETE FROM concept_links WHERE id=?').run(input.id);

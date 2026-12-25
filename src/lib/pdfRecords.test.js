@@ -1,21 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commentProgress, planRecordSync } from './pdfRecords.js';
-
-test('plain comments and editing their contents do not count as attempts', () => {
-  assert.deepEqual(commentProgress(null, '', false), { status: '', attempts: 0, wrong_count: 0 });
-  const wrong = commentProgress(null, 'wrong', false);
-  assert.deepEqual(wrong, { status: 'wrong', attempts: 1, wrong_count: 1 });
-  assert.deepEqual(commentProgress(wrong, 'wrong', false), wrong);
-});
-
-test('grading counts repeated attempts and only counts transitions to wrong', () => {
-  const wrong = commentProgress(null, 'wrong');
-  const again = commentProgress(wrong, 'wrong');
-  assert.deepEqual(again, { status: 'wrong', attempts: 2, wrong_count: 1 });
-  const solved = commentProgress(again, 'solved');
-  assert.deepEqual(commentProgress(solved, 'wrong'), { status: 'wrong', attempts: 4, wrong_count: 2 });
-});
+import { planRecordSync } from './pdfRecords.js';
 
 test('identical records in a different order require no download', () => {
   const local = [

@@ -1,3 +1,4 @@
+import { registerExercises } from './exercises.js';
 import { registerKnowledge } from './knowledge.js';
 import express from 'express';
 import multer from 'multer';
@@ -353,60 +354,7 @@ app.post('/pdf', upload.single('file'), async (req, res) => {
   }
 });
 
-// ── 푼/틀린 문제 CRUD ──────────────────────────────────────────────────────────
-app.get('/problems', (req, res) => {
-  try {
-    res.json(problems.list({ status: req.query.status, doc: req.query.doc }));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// 선택 기반 등록 — 같은 선택(문제)은 서버에서 upsert
-app.post('/problems', (req, res) => {
-  try {
-    const { docId, docPath, ref, text, status } = req.body || {};
-    if (!docId || !text) return res.status(400).json({ error: 'docId and text are required' });
-    res.json(problems.upsert({ docId, docPath, ref, text, status }));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.patch('/problems/:id', (req, res) => {
-  try {
-    const { status, attempts } = req.body || {};
-    const rec = problems.update(req.params.id, { status, attempts });
-    if (!rec) return res.status(404).json({ error: 'Problem not found' });
-    res.json(rec);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-// 특정 문서의 문제 전체 삭제 — doc 미지정 시 전체 삭제 (Problems 탭 Clear all)
-app.delete('/problems', requireClearToken, (req, res) => {
-  try {
-    const { doc } = req.query;
-    if (doc) {
-      problems.removeByDoc(doc);
-    } else {
-      problems.removeAll();
-    }
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.delete('/problems/:id', requireClearToken, (req, res) => {
-  try {
-    problems.remove(req.params.id);
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
+registerExercises(app, problems, requireClearToken);
 
 // ── ZIP 아카이브 (서버 저장 — 어떤 기기에서든 같은 라이브러리) ────────────────
 // 파괴적(DELETE) 요청용 세션 토큰 — 비밀번호 확인 성공 시 발급 (서버 재시작까지 유효)
@@ -598,7 +546,7 @@ app.get('/annotations/meta', (req, res) => {
 
 app.post('/annotations', (req, res) => {
   try {
-    const { id, filePath, pageNumber, type, color, style, text, rect, status, attempts, wrong_count, dataUrl, aspect, scanner } = req.body || {};
+    const { id, filePath, pageNumber, type, color, style, text, rect, dataUrl, aspect, scanner } = req.body || {};
     if (!id || !filePath) return res.status(400).json({ error: 'id and filePath required' });
     // 🖼️ 이미지 dataURL 상한 — 10MB 바이너리(base64 4/3) + 헤더 여유
     const MAX_IMAGE_DATAURL = 15_000_000;
@@ -614,9 +562,6 @@ app.post('/annotations', (req, res) => {
       color: String(color || '').slice(0, 40),
       style: String(style || '').slice(0,20),
       text: String(text || '').slice(0, 2000),
-      status: String(status || '').slice(0, 20),
-      attempts: Number(attempts) || 0,
-      wrong_count: Number(wrong_count) || 0,
       rect,
       dataUrl: dataUrlStr, // 🖼️ 압축된 이미지 dataURL (최대 ~10MB)
       aspect: Number(aspect) || 0,

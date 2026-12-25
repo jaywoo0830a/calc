@@ -137,11 +137,7 @@ export default function PdfSidebars({
                 >
                   <span className="pdf-annotator__note-icon">
                     {a.type === 'comment'
-                      ? a.status === 'wrong'
-                        ? '✗'
-                        : a.status === 'solved'
-                          ? '✓'
-                          : '💬'
+                      ? '💬'
                       : a.type === 'image'
                         ? '🖼️'
                         : a.type === 'underline'

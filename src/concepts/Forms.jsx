@@ -184,7 +184,7 @@ function Attachment({ m, form, edit }) {
         .map(([key, n]) => [key, (n.source ? 'Connection · ' : 'Concept · ') + n.label])
     : m.problems
         .filter((p) => p.text.toLowerCase().includes(q.toLowerCase()))
-        .map((p) => [p.id, p.status + ' · ' + p.text]);
+        .map((p) => [p.id, p.status + ' · ' + p.doc_path + (p.page ? ' p. ' + p.page : '') + ' · ' + p.text]);
   return (
     <>
       <aside>{fixed ? m.problems.find((p) => p.id === fixed)?.text : m.items.get(form.subject)?.label}</aside>

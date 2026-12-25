@@ -15,3 +15,11 @@ export function takePendingProblem() {
   pending = null;
   return p;
 }
+
+let review = null;
+export function setReview(ids) { review = ids; }
+export function takeReview() {
+  const ids = review;
+  review = null;
+  return ids;
+}

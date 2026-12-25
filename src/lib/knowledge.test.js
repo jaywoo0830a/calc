@@ -35,7 +35,7 @@ test('due cards precede new ones, errors have priority, future dates stay out', 
       ],
       problems: [
         { id: 'p', status: 'wrong' },
-        { id: 'q', status: 'solved' },
+        { id: 'q', status: 'correct' },
       ],
     },
     Date.parse('2026-01-10T00:01Z'),

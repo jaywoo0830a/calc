@@ -4,14 +4,12 @@ import { getRangeSelectState, subscribeRangeSelect } from '../lib/rangeSelectSta
 import { IS_TOUCH_PRIMARY } from '../lib/device.js';
 import { useIsMobileMedia } from '../hooks/useIsMobileMedia.js';
 import { useVisualViewportKb, kbLiftStyleOf } from '../hooks/useVisualViewportKb.js';
-import ClearGate from './ClearGate.jsx';
 import PdfSearchPanel from './PdfSearchPanel.jsx';
 import CommentEditor from './pdf/CommentEditor.jsx';
 import ConceptCapture from './pdf/ConceptCapture.jsx';
 import ImagePlacement from './pdf/ImagePlacement.jsx';
 import PageNavigation from './pdf/PageNavigation.jsx';
 import PdfCanvas from './pdf/PdfCanvas.jsx';
-import PdfProblems from './pdf/PdfProblems.jsx';
 import PdfSidebars from './pdf/PdfSidebars.jsx';
 import PdfToolbar from './pdf/PdfToolbar.jsx';
 import PlacementAim from './pdf/PlacementAim.jsx';
@@ -19,6 +17,7 @@ import TextSelection from './pdf/TextSelection.jsx';
 import useAnnotationActions from './pdf/useAnnotationActions.js';
 import usePagePlacement from './pdf/usePagePlacement.js';
 import usePdfNavigation from './pdf/usePdfNavigation.js';
+import { PageState } from '../problems/Markers.jsx';
 import usePdfPanels from './pdf/usePdfPanels.js';
 import usePdfRecords from './pdf/usePdfRecords.js';
 
@@ -45,9 +44,9 @@ export default function PdfAnnotator({ url, archiveId, filePath, initialPage, in
     isBookmarked,
     toggleBookmark,
   } = usePdfRecords(filePath, currentPage);
-  const panels = usePdfPanels({ url, filePath, reader, setToast });
-  const actions = useAnnotationActions({ reader, panels, annotations, setAnnotations, setToast, setDraft });
-  const { jumpToAnnotation, removeAnnotation, updateCommentStatus, setOpenCommentId } = actions;
+  const panels = usePdfPanels(url);
+  const actions = useAnnotationActions({ reader, panels, annotations, setAnnotations, setDraft });
+  const { jumpToAnnotation, removeAnnotation, setOpenCommentId } = actions;
   const { handlePageClick, ...aimProps } = usePagePlacement({
     tool,
     currentPage,
@@ -57,7 +56,7 @@ export default function PdfAnnotator({ url, archiveId, filePath, initialPage, in
     pendingImageRef,
     setConceptCapture,
   });
-  const { searchOpen, closeSearch, handleSearchHits, gateProps } = panels;
+  const { searchOpen, closeSearch, handleSearchHits } = panels;
   const { pdfDocRef, jumpToSearchHit, containerRef } = reader;
 
   useEffect(() => {
@@ -95,11 +94,11 @@ export default function PdfAnnotator({ url, archiveId, filePath, initialPage, in
       }
       ref={containerRef}
     >
+      <PageState goToPage={reader.goToPage} page={currentPage} count={numPages} setTool={setTool} />
       <PdfToolbar {...{ reader, panels, tool, setTool, isBookmarked, toggleBookmark, onOpenConcepts }} />
       <PdfSidebars
         {...{ reader, panels, bookmarks, removeBookmark, annotations, jumpToAnnotation, removeAnnotation }}
       />
-      <PdfProblems {...{ panels, annotations, jumpToAnnotation, removeAnnotation, updateCommentStatus }} />
       {/* Search Sidebar — 문서 전체 텍스트 검색 (인덱스 페이지 등) */}
       <PdfSearchPanel
         filePath={filePath}
@@ -151,7 +150,6 @@ export default function PdfAnnotator({ url, archiveId, filePath, initialPage, in
       />
       <PageNavigation {...{ reader, isMobile }} />
       {toast && <div className="pdf-annotator__toast">{toast}</div>}
-      <ClearGate {...gateProps} />
     </div>
   );
 

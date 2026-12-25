@@ -1,8 +1,7 @@
-import { commentProgress } from '../../lib/pdfRecords.js';
 import { useState, useEffect, useCallback } from 'react';
 import { saveAnnotation, deleteAnnotation } from '../../lib/storage.js';
 
-export default function useAnnotationActions({ reader, panels, annotations, setAnnotations, setToast, setDraft }) {
+export default function useAnnotationActions({ reader, panels, annotations, setAnnotations, setDraft }) {
   const { goToPage } = reader;
   const { setAnnotationsOpen } = panels;
   const [pageRenderTick, setPageRenderTick] = useState(0); // bumps on each Page render → forces annotation recalculation
@@ -34,16 +33,6 @@ export default function useAnnotationActions({ reader, panels, annotations, setA
       });
     },
     [setDraft],
-  );
-  const updateCommentStatus = useCallback(
-    async (note, status) => {
-      const progress = commentProgress(note, status);
-      const saved = await saveAnnotation({ ...note, ...progress });
-      setAnnotations((prev) => prev.map((a) => (a.id === saved.id ? saved : a)));
-      const n = saved.attempts ?? progress.attempts;
-      setToast(status === 'solved' ? `✓ Solved — attempt ${n}` : `✗ Wrong — attempt ${n}`);
-    },
-    [setAnnotations, setToast],
   );
   // ── Delete annotation ────────────────────────────────────
   const removeAnnotation = useCallback(
@@ -85,7 +74,6 @@ export default function useAnnotationActions({ reader, panels, annotations, setA
     updateImageRect,
     removeAnnotation,
     startEditingComment,
-    updateCommentStatus,
     jumpToAnnotation,
   };
 }

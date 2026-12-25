@@ -196,8 +196,6 @@ export default function useProblemJump({ previewRef, navSeqRef, rendered, select
       const located = locateProblem(content, p);
       if (!located) return false;
       const el = located.el;
-      console.log('[problem-jump] located', (p.text || '').slice(0, 30), '→',
-        el ? '<' + el.tagName.toLowerCase() + '>' : '');
       if (el && el.scrollIntoView) {
         el.scrollIntoView({ block: 'center', behavior: 'auto' });
       }
@@ -210,7 +208,10 @@ export default function useProblemJump({ previewRef, navSeqRef, rendered, select
         el?.classList.add('viewer__problem-flash');
         later(() => el?.classList.remove('viewer__problem-flash'), 2000);
       }
-      later(() => window.getSelection()?.removeAllRanges(), 2500);
+      later(() => {
+        const selected = window.getSelection();
+        if (selected?.rangeCount && selected.getRangeAt(0) === located.range) selected.removeAllRanges();
+      }, 2500);
       return true;
     };
 

@@ -17,7 +17,6 @@ export default function AnnotationOverlay({
   viewOpen,
   onViewComment,
   onEditComment,
-  onToggleStatus,
 }) {
   // Always find page element fresh from DOM — prop may be stale after page navigation
   const getPageEl = () => document.querySelector(`[data-page="${annotation.pageNumber}"]`) || pageEl;
@@ -92,7 +91,6 @@ export default function AnnotationOverlay({
         onEditComment(annotation, e);
       };
   // 문제 코멘트(✗/✓ 상태)와 일반 텍스트 코멘트는 툴팁 액션이 다르다
-  const isProblemComment = annotation.status === 'wrong' || annotation.status === 'solved';
 
   // ── 💬 코멘트 마커 드래그 — 이미지 주석처럼 끌어서 위치 갱신 (드래그 후 저장) ──
   const markerElRef = useRef(null);
@@ -167,8 +165,6 @@ export default function AnnotationOverlay({
           'pdf-annotator__comment-marker' +
           (eraseMode ? ' pdf-annotator__comment-marker--erasable' : ' pdf-annotator__comment-marker--viewable') +
           (viewOpen ? ' pdf-annotator__comment-marker--open' : '') +
-          (annotation.status === 'wrong' ? ' pdf-annotator__comment-marker--wrong' : '') +
-          (annotation.status === 'solved' ? ' pdf-annotator__comment-marker--solved' : '') +
           (markerPos?.edgeLeft ? ' pdf-annotator__comment-marker--edge-left' : '') +
           (markerPos?.edgeRight ? ' pdf-annotator__comment-marker--edge-right' : '') +
           (markerPos?.edgeTop ? ' pdf-annotator__comment-marker--edge-top' : '')
@@ -185,36 +181,10 @@ export default function AnnotationOverlay({
         onClick={handleCommentClick}
       >
         <span className="pdf-annotator__comment-icon" aria-hidden>
-          {annotation.status === 'wrong' ? '✗' : annotation.status === 'solved' ? '✓' : '💬'}
+          💬
         </span>
         <span className="pdf-annotator__comment-tooltip" onClick={handleTooltipClick}>
           <span className="pdf-annotator__comment-tooltip-text">{annotation.text}</span>
-          {!eraseMode && isProblemComment && (
-            <>
-              <button
-                className="pdf-annotator__comment-status-btn pdf-annotator__comment-status-btn--solved"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleStatus(annotation, 'solved');
-                }}
-                aria-label="One more attempt — mark as solved"
-                title="✓ One more attempt — solved"
-              >
-                ✓
-              </button>
-              <button
-                className="pdf-annotator__comment-status-btn pdf-annotator__comment-status-btn--wrong"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleStatus(annotation, 'wrong');
-                }}
-                aria-label="One more attempt — mark as wrong"
-                title="✗ One more attempt — wrong"
-              >
-                ✗
-              </button>
-            </>
-          )}
         </span>
         <button
           className="pdf-annotator__delete-btn"

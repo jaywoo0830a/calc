@@ -1,4 +1,4 @@
-// ── 서버 API 클라이언트 — 푼/틀린 문제 전역 관리 ──────────────────────────────
+// ── 서버 API 클라이언트 — 문제와 학습 기록 관리 ──────────────────────────────
 // Vite dev / Caddy prod 모두 `/api` → API 서버로 프록시된다.
 const BASE = '/api';
 
@@ -25,40 +25,11 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  /** 문제 목록 — { status?: 'solved'|'wrong', doc?: docId } */
-  listProblems(params = {}) {
-    const qs = new URLSearchParams();
-    for (const [k, v] of Object.entries(params)) {
-      if (v != null && v !== '') qs.set(k, v);
-    }
-    const suffix = qs.toString() ? '?' + qs.toString() : '';
-    return request('/problems' + suffix);
-  },
-
-  /** 문제 등록/상태 전환 (같은 선택은 서버에서 upsert) */
-  saveProblem(body) {
-    return request('/problems', { method: 'POST', body: JSON.stringify(body) });
-  },
-
-  updateProblem(id, patch) {
-    return request('/problems/' + encodeURIComponent(id), {
-      method: 'PATCH',
-      body: JSON.stringify(patch),
-    });
-  },
+  listProblems: () => request('/problems'),
+  writeProblem: (payload) => request('/problems', { method: 'POST', body: JSON.stringify(payload) }),
 
   deleteProblem(id) {
     return request('/problems/' + encodeURIComponent(id), { method: 'DELETE' });
-  },
-
-  /** 특정 문서의 모든 문제 삭제 */
-  deleteProblemsByDoc(doc) {
-    return request('/problems?doc=' + encodeURIComponent(doc), { method: 'DELETE' });
-  },
-
-  /** 전체 문제 삭제 */
-  clearProblems() {
-    return request('/problems', { method: 'DELETE' });
   },
 
   /** 특정 파일을 담은 아카이브 검색 — 최근 업로드 순 */

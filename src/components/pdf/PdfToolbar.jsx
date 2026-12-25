@@ -7,6 +7,7 @@ const tools = [
   ['comment', 'Comment', 'M4 4h16v13H10l-6 4zM8 9h8M8 13h5'],
   ['image', 'Image', 'M3 4h18v16H3zM4 17l6-6 5 6 3-3 3 3M15 8h1'],
   ['concept', 'Concept', 'M10 16h4M10 20h4M9 16c0-4-4-4-4-8a7 7 0 0114 0c0 4-4 4-4 8'],
+  ['problem', 'Problem', 'M3 3h18v18H3zM7 12l3 3 7-7'],
   ['erase', 'Erase', 'M3 14 14 3l7 7-10 10H9zM8 9l8 8M10 20h11'],
 ];
 function Icon({ path, filled = false }) {
@@ -55,9 +56,6 @@ export default function PdfToolbar({
     setAnnotationsOpen,
     bookmarksOpen,
     setBookmarksOpen,
-    problemsOpen,
-    setProblemsOpen,
-    refreshProblems,
   } = panels;
   const [more, setMore] = useState(false);
   const menu = useRef(null);
@@ -137,14 +135,7 @@ export default function PdfToolbar({
                 <button title="Bookmarks" onClick={() => setBookmarksOpen(!bookmarksOpen)}>
                   Bookmarks
                 </button>
-                <button
-                  onClick={() => {
-                    setProblemsOpen(!problemsOpen);
-                    if (!problemsOpen) refreshProblems();
-                  }}
-                >
-                  Problems
-                </button>
+                <button onClick={() => window.dispatchEvent(new Event('practice:toggle'))}>Problems</button>
                 <button onClick={onOpenConcepts}>Concepts</button>
                 <button aria-pressed={follow} onClick={() => setFollow(!follow)}>
                   {follow ? 'Following another device' : 'Follow another device'}

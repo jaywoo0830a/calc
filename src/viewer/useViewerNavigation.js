@@ -110,7 +110,7 @@ export default function useViewerNavigation(previewRef, setMdToast) {
       let pending;
       try {
         if (lookup) {
-          id = archiveId || await findArchive(path, activeId.current);
+          id = archiveId || (await findArchive(path, activeId.current));
           if (!current()) return;
           if (!id) throw new Error("Couldn't find the document for this " + lookup);
         }
@@ -164,7 +164,10 @@ export default function useViewerNavigation(previewRef, setMdToast) {
   useEffect(() => {
     if (saved.zipId) open({ id: saved.zipId, path: saved.selectedPath, fallbackName: saved.fileName });
   }, [saved, open]);
-  const openProblem = useCallback((jump) => open({ lookup: 'problem', path: jump.doc_path, jump }), [open]);
+  const openProblem = useCallback(
+    (jump) => open({ lookup: 'problem', archiveId: jump.archiveId, path: jump.doc_path, jump }),
+    [open],
+  );
   useViewerLinks(view, open, openProblem, navSeq);
 
   async function uploadFiles(files, refreshStored) {
@@ -175,8 +178,7 @@ export default function useViewerNavigation(previewRef, setMdToast) {
       if (await open({ file, refreshStored })) count++;
       if (navSeq.current !== expected) return;
     }
-    if (count > 1 && count === zips.length)
-      setMdToast('⇪ ' + count + ' ZIPs uploaded — the last one is open');
+    if (count > 1 && count === zips.length) setMdToast('⇪ ' + count + ' ZIPs uploaded — the last one is open');
   }
   const navigateTo = useCallback(
     (href) => {

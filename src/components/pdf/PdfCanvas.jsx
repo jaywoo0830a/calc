@@ -2,6 +2,7 @@ import { useCallback, useMemo, memo, useLayoutEffect, useState } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import { annoRect } from '../../lib/pdfAnnotator.js';
 import AnnotationOverlay from './AnnotationOverlay.jsx';
+import { PdfMarkers } from '../../problems/Markers.jsx';
 import ImageOverlay from './ImageOverlay.jsx';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -36,7 +37,6 @@ export default function PdfCanvas({
   openCommentId,
   setOpenCommentId,
   startEditingComment,
-  updateCommentStatus,
   updateImageRect,
   removeAnnotation,
 }) {
@@ -126,6 +126,7 @@ export default function PdfCanvas({
             <div
               key={pageNumber}
               data-page={pageNumber}
+              data-reading={!tool ? 'true' : undefined}
               className={
                 'pdf-annotator__page-wrapper' +
                 (isIOS ? ' pdf-annotator__page-wrapper--ios' : '') +
@@ -149,9 +150,10 @@ export default function PdfCanvas({
               <PdfPageMemo
                 pageNumber={pageNumber}
                 width={pageW}
-                textLayer={tool === 'highlight' || tool === 'underline' || rangeActive}
+                textLayer={!tool || tool === 'highlight' || tool === 'underline' || rangeActive}
                 onRenderSuccess={onPageRendered}
               />
+              <PdfMarkers page={pageNumber} drawing={tool === 'problem'} />
               {/* Annotation overlay */}
               {annos.map((a) =>
                 a.type === 'image' ? (
@@ -174,7 +176,6 @@ export default function PdfCanvas({
                     viewOpen={openCommentId === a.id}
                     onViewComment={setOpenCommentId}
                     onEditComment={startEditingComment}
-                    onToggleStatus={updateCommentStatus}
                   />
                 ),
               )}

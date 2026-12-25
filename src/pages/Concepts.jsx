@@ -5,7 +5,7 @@ import ClearGate from '../components/ClearGate.jsx';
 import { useClearGate } from '../hooks/useClearGate.js';
 import { api } from '../lib/api.js';
 import { setPendingConcept } from '../lib/conceptJump.js';
-import { setPendingProblem } from '../lib/problemJump.js';
+import { setPendingProblem, setReview } from '../lib/problemJump.js';
 import { buildIndex } from '../concepts/model.js';
 import Today from '../concepts/Today.jsx';
 import { Explore, Library } from '../concepts/Explore.jsx';
@@ -92,6 +92,10 @@ export default function Concepts() {
     setSession({ keys, id, key: ++round.current });
     setTab('Recall');
   }
+  function reviewProblems(list) {
+    setReview(list.map(p => p.id));
+    nav('/viewer');
+  }
   function problem(p) {
     setPendingProblem(p);
     nav('/viewer');
@@ -136,6 +140,7 @@ export default function Concepts() {
     study,
     source,
     problem,
+    reviewProblems,
     save,
     busy,
     remove,
