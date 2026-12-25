@@ -61,8 +61,7 @@ export function AppStatus() {
           {online ? 'Online' : 'Offline'} · {cache}
         </h3>
         <p>
-          Once ready, you can calculate, edit formulas and read local ZIP files offline. Server archives, Problems,
-          Concepts and Vocabulary need a connection.
+          Once ready, you can calculate, edit formulas and read local ZIP files offline. Server archives, Problems and Concepts need a connection. Enable offline review in Vocabulary to study saved meanings.
         </p>
       </section>
       {update ? (

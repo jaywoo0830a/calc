@@ -25,7 +25,7 @@ async function request(path, options = {}) {
     if (options.method === 'DELETE' && res.status === 401) clearToken = null;
     let msg = `API ${res.status}`;
     try { msg = (await res.json()).error || msg; } catch { /* keep default */ }
-    throw new Error(msg);
+    throw Object.assign(new Error(msg), { status: res.status });
   }
   return res.json();
 }
@@ -43,38 +43,11 @@ export const api = {
     return request('/archives/find?path=' + encodeURIComponent(path));
   },
 
-  /** 찾아본 단어장 (vocab) */
-  listVocab() {
-    return request('/vocab');
-  },
-  recordVocab(word) {
-    return request('/vocab', { method: 'POST', body: JSON.stringify({ word }) });
-  },
-  deleteVocab(word) {
-    return request('/vocab/' + encodeURIComponent(word), { method: 'DELETE' });
-  },
-  clearVocab() {
-    return request('/vocab', { method: 'DELETE' });
-  },
-
-  /** 나만의 의미 매핑 (1단어 → N개 별칭) */
-  listAllVocabAliases() {
-    return request('/vocab/aliases');
-  },
-  listVocabAliases(word) {
-    return request('/vocab/' + encodeURIComponent(word) + '/aliases');
-  },
-  addVocabAlias(word, alias, example = '') {
-    return request('/vocab/' + encodeURIComponent(word) + '/aliases', {
-      method: 'POST',
-      body: JSON.stringify({ alias, example }),
-    });
-  },
-  deleteVocabAlias(word, alias) {
-    return request('/vocab/' + encodeURIComponent(word) + '/aliases/' + encodeURIComponent(alias), {
-      method: 'DELETE',
-    });
-  },
+  vocabulary: () => request('/vocabulary'),
+  lookupWord: (word, source) =>
+    request('/vocabulary/lookup', { method: 'POST', body: JSON.stringify({ word, source }) }),
+  updateVocabulary: (data) => request('/vocabulary', { method: 'POST', body: JSON.stringify(data) }),
+  deleteVocabulary: (data) => request('/vocabulary', { method: 'DELETE', body: JSON.stringify(data) }),
   /** 파괴적 작업 승인 상태 — 세션 토큰 보유 여부 */
   hasClearToken() {
     return !!clearToken;

@@ -1,4 +1,5 @@
 import { registerExercises } from './exercises.js';
+import { registerVocabulary } from './vocabulary.js';
 import { registerKnowledge } from './knowledge.js';
 import express from 'express';
 import multer from 'multer';
@@ -11,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-import { knowledge, problems, archives, archivesDir, vocab, vocabAliases, annotations, bookmarks, pdfPosition, practice } from './db.js';
+import { knowledge, problems, archives, archivesDir, vocabulary, annotations, bookmarks, pdfPosition, practice } from './db.js';
 import { CONFIG } from './config.js';
 const app = express();
 // 이미지 주석(dataURL) 수용 한도 — 10MB 바이너리 ≈ 13.4MB base64 + 여유
@@ -446,82 +447,6 @@ app.delete('/archives/:id', requireClearToken, async (req, res) => {
   res.json({ ok: true });
 });
 
-// ── 찾아본 단어장 (vocab) ─────────────────────────────────────────────────────
-app.get('/vocab', (req, res) => {
-  try {
-    res.json(vocab.list());
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.post('/vocab', (req, res) => {
-  try {
-    const word = String((req.body || {}).word || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    if (!word || word.length > 50) return res.status(400).json({ error: 'word required' });
-    vocab.record(word);
-    res.json({ ok: true, word });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.delete('/vocab/:word', requireClearToken, (req, res) => {
-  try {
-    vocab.remove(req.params.word);
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-// ── 나만의 의미 매핑 (1단어 → N개 별칭) ─────────────────────────────────
-app.get('/vocab/aliases', (req, res) => {
-  try {
-    res.json(vocabAliases.listAll());
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.get('/vocab/:word/aliases', (req, res) => {
-  try {
-    res.json(vocabAliases.listFor(String(req.params.word || '')));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.post('/vocab/:word/aliases', (req, res) => {
-  try {
-    const word = String(req.params.word || '');
-    const body = req.body || {};
-    const alias = String(body.alias || '').replace(/\s+/g, ' ').trim();
-    const example = String(body.example || '').replace(/\s+/g, ' ').trim();
-    if (!word || !alias) return res.status(400).json({ error: 'word and alias are required' });
-    res.json(vocabAliases.add(word, alias, example));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
-app.delete('/vocab/:word/aliases/:alias', requireClearToken, (req, res) => {
-  try {
-    vocabAliases.remove(String(req.params.word || ''), String(req.params.alias || ''));
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-// 전체 비우기
-app.delete('/vocab', requireClearToken, (req, res) => {
-  try {
-    vocab.removeAll();
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 // ── PDF 주석 (annotations) — 클라우드 동기화 ─────────────────────────────────
 app.get('/annotations', (req, res) => {
   try {
@@ -819,6 +744,7 @@ app.post('/practice/exec', async (req, res) => {
   }
 });
 
+registerVocabulary(app, vocabulary, requireClearToken);
 registerKnowledge(app, knowledge, requireClearToken);
 
 // health check

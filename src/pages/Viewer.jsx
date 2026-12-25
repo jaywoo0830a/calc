@@ -107,6 +107,8 @@ export default function Viewer() {
     >
       <AppLayout
         className={'viewer' + (fullscreen ? ' viewer--fullscreen' : '')}
+        data-vocab-path={selectedPath || undefined}
+        data-vocab-archive={zipId}
         hideNav={fullscreen}
         style={readabilityVars}
         ref={viewerRef}

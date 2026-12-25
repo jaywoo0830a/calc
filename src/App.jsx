@@ -60,14 +60,7 @@ export default function App() {
             <Route path="/to-katex" element={<ToKaTeX />}>
               <Route path="tutorial" element={<TexTutorial />} />
             </Route>
-            <Route
-              path="/vocab"
-              element={
-                <OnlineRoute key="vocab">
-                  <Vocab />
-                </OnlineRoute>
-              }
-            />
+            <Route path="/vocab" element={<Vocab />} />
           </Routes>
         </Suspense>
       </RouteBoundary>

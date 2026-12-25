@@ -1,491 +1,475 @@
 @use 'variables' as *;
-
-// ============================================================
-// Block: vocab — 찾아본 단어장 페이지
-// ============================================================
-
-@keyframes vocabQuizIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.vocab {
-  gap: $sp-3;
-
-  &__head,
-  &__empty,
-  &__list {
-    width: 100%;   // 태블릿까지는 가용 폭 전부 사용 (데스크톱 상한은 하단 미디어)
+.lex {
+  --pad: clamp(1rem, 2.3vw, 1.75rem);
+  --sage: #e7eee3;
+  --pine: #314e39;
+  line-height: 1.55;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+  button,
+  .lex-primary {
+    font-weight: 600;
+    color: var(--pine);
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.5rem;
+    line-height: 1.4;
+    font-size: 0.88rem;
   }
-
-  &__head {
-    display: flex;
-    align-items: center;
-    gap: $sp-2;
-  }
-
-  &__title {
-    font-size: $fs-step-1;
-    font-weight: $fw-semibold;
-    color: $c-ink;
-    margin: 0;
-  }
-
-  &__count {
-    color: $c-ink-faint;
-    font-size: $fs-step--1;
-  }
-
-  &__clear {
-    margin-left: auto;
-    font-size: $fs-step--1;
-    color: $c-error;
-    padding: $sp-1 $sp-2;
-    border-radius: $radius-sm;
-    transition: background $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-error-light;
-      }
-    }
-  }
-
-  &__empty {
-    color: $c-ink-faint;
-    font-size: $fs-step--1;
-    padding: $sp-3 0;
-  }
-
-  &__list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-  }
-
-  &__item {
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-  }
-
-  &__row {
-    display: flex;
-    align-items: center;
-    gap: $sp-2;
-    width: 100%;
-    padding: $sp-2 $sp-3;
-    cursor: pointer;
-    text-align: left;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-  }
-
-  &__word {
-    font-size: $fs-step-0;
-    font-weight: $fw-semibold;
-    color: $c-ink;
-  }
-
-  &__meta {
-    margin-left: auto;
-    font-size: $fs-step--2;
-    color: $c-ink-faint;
-    white-space: nowrap;
-  }
-
-  &__delete {
-    font-size: $fs-step--1;
-    padding: $sp-1;
-    border-radius: $radius-sm;
-    opacity: $opacity-dim;
-    transition: opacity $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        opacity: $opacity-full;
-        background: $c-error-light;
-      }
-    }
-  }
-
-  &__defs {
-    padding: 0 $sp-3 $sp-3 $sp-3;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  // ⭐ 나만의 의미 (사용자 매핑 — 1단어 → N개)
-  &__aliases {
-    padding: $sp-2 $sp-3;
-    background: rgba(92, 61, 46, 0.06);
-    border: $border-thin solid rgba(92, 61, 46, 0.18);
-    border-radius: $radius-md;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  &__aliases-title {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-accent;
-  }
-
-  &__aliases-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-  }
-
-  &__alias {
-    display: flex;
-    align-items: flex-start;
-    gap: $sp-2;
-  }
-
-  &__alias-num {
-    color: $c-accent;
-    font-weight: $fw-semibold;
-    font-size: $fs-step--1;
-    padding-top: 0.1rem;
-  }
-
-  &__alias-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__alias-text {
-    color: $c-ink;
-    font-weight: $fw-semibold;
-    font-size: $fs-step-0;
-  }
-
-  &__alias-example {
-    color: $c-ink-faint;
-    font-style: italic;
-    font-size: $fs-step--1;
-  }
-
-  &__alias-delete {
-    font-size: $fs-step--1;
-    padding: 0 $sp-1;
-    border-radius: $radius-sm;
-    color: $c-ink-faint;
-    opacity: $opacity-dim;
-    transition: opacity $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        opacity: $opacity-full;
-        background: $c-error-light;
-        color: $c-error;
-      }
-    }
-  }
-
-  &__alias-add {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-2;
-  }
-
-  &__alias-input {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-    padding: $sp-1 $sp-2;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-sm;
-    background: $c-page;
-    color: $c-ink;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    outline: none;
-
-    &:focus {
-      border-color: $c-accent;
-      box-shadow: 0 0 0 2px $c-accent-light;
-    }
-  }
-
-  &__alias-btn {
-    width: 100%;
-    box-sizing: border-box;
-    padding: $sp-1 $sp-3;
-    border: none;
-    border-radius: $radius-sm;
-    background: $c-accent;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    transition: background $transition-fast;
-
-    &:hover {
-      background: $c-accent-hover;
-    }
-  }
-
-  &__loading {
-    color: $c-ink-faint;
-    font-size: $fs-step--1;
-  }
-
-  &__meaning {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-  }
-
-  &__pos {
-    font-size: $fs-step--2;
-    font-weight: $fw-semibold;
-    color: $c-accent;
-    text-transform: uppercase;
-    letter-spacing: $ls-wide;
-  }
-
-  &__def-list {
-    margin: 0;
-    padding-left: 1.2rem;
-    display: flex;
-    flex-direction: column;
-    gap: $sp-1;
-  }
-
-  &__def {
-    font-size: $fs-step--1;
-    color: $c-ink-soft;
-  }
-
-  &__example {
-    display: block;
-    color: $c-ink-faint;
-    font-style: italic;
-    margin-top: 0.125rem;
-  }
-
-  // ---- 🧠 퀴즈 (My meaning 단어만) --------------------------
-  &__quiz-start {
-    font-size: $fs-step--1;
-    font-weight: $fw-semibold;
-    color: $c-accent;
-    padding: $sp-1 $sp-2;
-    border: $border-thin solid $c-accent;
-    border-radius: 999px;
-    background: transparent;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @media (hover: hover) {
-      &:hover {
-        background: $c-accent-light;
-      }
-    }
-  }
-
-  &__quiz {
-    position: fixed;
-    inset: 0;
-    z-index: 1500;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: $sp-4;
-    background: rgba(44, 36, 22, 0.55);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    cursor: pointer;
-    animation: vocabQuizIn 0.2s ease;
-  }
-
-  &__quiz-card {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-3;
-    max-width: min(24rem, calc(100vw - 2rem));
-    width: 100%;
-    padding: $sp-6;
-    background: $c-page;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-xl;
-    box-shadow: $shadow-xl;
+  button:disabled {
+    opacity: 0.48;
     cursor: default;
   }
-
-  &__quiz-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: $ff;
-    font-weight: $fw-semibold;
-    font-size: $fs-step-0;
+  button:enabled:hover,
+  button[aria-pressed='true'] {
+    background: var(--sage);
+  }
+  button.lex-danger {
+    color: #953f31;
+  }
+  button.lex-danger:hover {
+    background: #fbe8dd;
+  }
+  .lex-primary {
+    display: inline-block;
+    background: var(--pine);
+    color: $c-page;
+    padding: 0.7rem 1rem;
+  }
+  .lex-primary:hover:enabled,
+  a.lex-primary:hover {
+    background: #46684e;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
     color: $c-ink;
+    padding: 0.6rem;
+    border: 1px solid $c-rule;
+    background: $c-page;
+    border-radius: 0.55rem;
+    width: 100%;
+    min-width: 0;
   }
-
-  &__quiz-close {
-    font-size: $fs-step-1;
-    padding: 0 $sp-2;
-    border-radius: $radius-sm;
+  textarea {
+    resize: vertical;
+    min-height: 5rem;
+  }
+  label {
+    display: grid;
+    gap: 0.4rem;
     color: $c-ink-soft;
-    cursor: pointer;
-
-    &:hover { background: $c-page-dark; color: $c-ink; }
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-block: 1rem;
   }
-
-  &__quiz-body {
-    display: flex;
-    flex-direction: column;
-    gap: $sp-3;
+  :focus-visible {
+    outline: 2px solid $c-accent;
+    outline-offset: 2px;
   }
-
-  &__quiz-progress {
+  h1,
+  h2,
+  h3,
+  p,
+  blockquote {
+    margin: 0;
+  }
+  h1,
+  h2 {
+    font-size: clamp(1.32rem, 2.3vw, 1.85rem);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+  h3 {
+    font-size: 1.03rem;
+  }
+  p {
+    color: $c-ink-soft;
+    margin-block: 0.6rem;
+  }
+  small {
+    font-size: 0.79rem;
+    color: $c-ink-soft;
+  }
+  header,
+  .lex-row,
+  nav,
+  .lex-line,
+  .lex-status {
     display: flex;
     align-items: center;
+    gap: 0.4rem;
+  }
+  header,
+  .lex-line,
+  .lex-status {
     justify-content: space-between;
-    font-size: $fs-step--1;
+  }
+  .lex-row {
+    flex-wrap: wrap;
+  }
+  header button {
+    flex: none;
+  }
+  .lex-heading {
+    padding-block: 0.2rem 0.7rem;
+  }
+  nav {
+    border-bottom: 1px solid $c-rule;
+    gap: clamp(0.25rem, 2vw, 1.5rem);
+  }
+  nav button {
+    border-radius: 0;
     color: $c-ink-soft;
-    font-family: $ff;
+    border-bottom: 2px solid transparent;
+    padding: 0.65rem 0.4rem;
   }
-
-  &__quiz-score-chip {
-    font-size: $fs-step--2;
-    color: $c-equals;
-    background: rgba(61, 90, 64, 0.1);
-    border-radius: 999px;
-    padding: 0.1rem $sp-2;
-    font-weight: $fw-semibold;
+  nav [aria-current='page'] {
+    color: var(--pine);
+    border-color: currentColor;
   }
-
-  &__quiz-q {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $sp-2;
-    padding: $sp-5 $sp-4;
-    background: rgba(92, 61, 46, 0.06);
-    border: $border-thin solid rgba(92, 61, 46, 0.18);
-    border-radius: $radius-md;
-    text-align: center;
+  .lex-status {
+    background: #fff3d5;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.83rem;
+    max-height: 25vh;
+    overflow: auto;
   }
-
-  &__quiz-label {
-    font-size: $fs-step--2;
-    color: $c-accent;
-    font-weight: $fw-semibold;
+  .lex-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 2px;
+  }
+  .lex-paper,
+  .lex-counters {
+    background: $c-page;
+    border: 1px solid $c-rule;
+    border-radius: 1rem;
+    min-width: 0;
+    padding: var(--pad);
+  }
+  .lex-kicker {
+    font-size: 0.72rem;
+    color: var(--pine);
+    font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: $ls-wide;
+    margin: 0 0 0.65rem;
   }
-
-  &__quiz-meaning {
-    font-family: $ff;
-    font-size: $fs-step-2;
-    font-weight: $fw-bold;
-    color: $c-ink;
+  .lex-today,
+  .lex-library,
+  .lex-pair,
+  .lex-picks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
-
-  &__quiz-example {
-    font-size: $fs-step--1;
-    color: $c-ink-soft;
+  .lex-hero {
+    background: var(--sage);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 14rem;
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+    }
+    p {
+      max-width: 45ch;
+    }
+    .lex-row {
+      margin-top: 0.45rem;
+    }
+  }
+  .lex-counters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.7rem;
+    gap: 0.45rem;
+    button {
+      text-align: left;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 0.3rem;
+      box-shadow: 0 0 0 1px $c-rule-light;
+    }
+    strong {
+      font-size: 1.9rem;
+      grid-column: 1/-1;
+      font-weight: 500;
+    }
+    small {
+      font-weight: 400;
+    }
+  }
+  .lex-line {
+    width: 100%;
+    text-align: left;
+    padding: 0.95rem 0.2rem;
+    border-radius: 0;
+    border-bottom: 1px solid $c-rule-light;
+    gap: 1rem;
+    small {
+      max-width: 64%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-weight: 400;
+    }
+  }
+  .lex-body--library {
+    display: flex;
+    overflow: hidden;
+  }
+  .lex-library {
+    width: 100%;
+    grid-template-columns: minmax(17rem, 32%) 1fr;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    > * {
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding: 1rem;
+      select {
+        flex: 1;
+        font-size: 0.86rem;
+      }
+      .lex-row {
+        flex-wrap: nowrap;
+      }
+    }
+  }
+  .lex-list {
+    min-height: 0;
+    overflow: auto;
+    padding: 0.2rem;
+    button {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem;
+      padding: 0.75rem 0.55rem;
+      border-bottom: 1px solid $c-rule-light;
+    }
+    button[aria-current='true'] {
+      background: var(--sage);
+    }
+    small,
+    span {
+      font-weight: 400;
+      color: $c-ink-soft;
+    }
+    span {
+      grid-column: 1/-1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.82rem;
+    }
+  }
+  .lex-back {
+    display: none;
+  }
+  .lex-placeholder {
+    align-self: start;
+  }
+  .lex-detail {
+    > header:not(:first-of-type),
+    > h3 {
+      margin-top: 1.3rem;
+    }
+    .lex-row {
+      margin-block: 0.25rem;
+    }
+    .lex-danger {
+      margin-left: auto;
+    }
+  }
+  .lex-sense,
+  .lex-source {
+    padding: 0.85rem 0;
+    border-block-end: 1px solid $c-rule-light;
+    h3 {
+      margin-top: 0.3rem;
+    }
+  }
+  blockquote {
+    padding: 0.7rem 1rem;
+    background: #f6f3ea;
+    border-inline-start: 3px solid #94a68d;
+    margin-block: 0.6rem;
     font-style: italic;
   }
-
-  &__quiz-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: $sp-2 $sp-3;
-    border: $border-thin solid $c-rule;
-    border-radius: $radius-md;
-    background: $c-paper;
-    color: $c-ink;
-    font-family: $ff;
-    font-size: $fs-step-0;
-    outline: none;
-
-    &:focus {
-      border-color: $c-accent;
-      box-shadow: 0 0 0 2px $c-accent-light;
+  .lex-pair section {
+    padding: 0.7rem;
+    background: var(--sage);
+    border-radius: 0.55rem;
+  }
+  .lex-editor > label {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lex-editor,
+  .lex-manage,
+  .lex-insights,
+  .lex-setup,
+  .lex-recall {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+  }
+  .lex-manage,
+  .lex-insights {
+    h3 {
+      margin-top: 1.5rem;
     }
   }
-
-  &__quiz-feedback {
-    font-size: $fs-step-0;
-    font-weight: $fw-semibold;
-    font-family: $ff;
+  .lex-heat {
+    display: grid;
+    grid-template-columns: repeat(28, 1fr);
+    gap: 4px;
+    margin: 1.3rem 0 0.5rem;
+    i {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      background: var(--pine);
+    }
+  }
+  .lex-picks {
+    margin-block: 1.25rem;
+    button {
+      text-align: left;
+      padding: 1rem;
+      border: 1px solid $c-rule;
+    }
+    small {
+      display: block;
+      margin-top: 0.3rem;
+      font-weight: 400;
+    }
+    button[aria-pressed='true'] {
+      border-color: var(--pine);
+    }
+  }
+  .lex-recall {
     text-align: center;
-
-    &--ok { color: $c-equals; }
-    &--no { color: $c-error; }
-  }
-
-  &__quiz-btn {
-    width: 100%;
-    box-sizing: border-box;
-    padding: $sp-2 $sp-6;
-    border: none;
-    border-radius: 999px;
-    background: $c-accent;
-    color: $c-ink-inverse;
-    font-family: $ff;
-    font-size: $fs-step-0;
-    font-weight: $fw-semibold;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    &:hover { background: $c-accent-hover; }
-    &:active { transform: scale(0.97); }
-
-    &--ghost {
-      background: transparent;
-      color: $c-ink-soft;
-      border: $border-thin solid $c-rule;
-
-      &:hover { background: $c-page-dark; color: $c-ink; }
+    margin-top: clamp(0px, 6vh, 4rem);
+    h2 {
+      margin: 1.35rem 0;
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+    }
+    progress {
+      height: 0.5rem;
+      width: 100%;
+      display: block;
+      margin: 0.4rem auto 1.75rem;
+    }
+    input {
+      max-width: 23rem;
+      display: block;
+      text-align: center;
+      margin: 1rem auto;
+    }
+    h3 {
+      font-size: 1.3rem;
+      color: var(--pine);
     }
   }
-
-  &__quiz-result {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $sp-4;
-    padding: $sp-3 0;
+  .lex-ratings {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+    button {
+      border: 1px solid $c-rule;
+      min-height: 3rem;
+      padding: 0.4rem;
+    }
+    button:first-child {
+      color: #953f31;
+    }
+    button:nth-child(3) {
+      background: var(--sage);
+    }
   }
-
-  &__quiz-score {
-    font-family: $ff;
-    font-size: $fs-step-2;
-    font-weight: $fw-bold;
-    color: $c-ink;
-  }
-
-  &__quiz-actions {
-    display: flex;
-    gap: $sp-2;
-    width: 100%;
-
-    .vocab__quiz-btn {
-      width: auto;
-      flex: 1;
+  @media (max-width: 46rem) {
+    nav {
+      justify-content: space-between;
+      button {
+        padding: 0.55rem 0.15rem;
+        font-size: 0.83rem;
+      }
+    }
+    .lex-heading {
+      gap: 0;
+      flex-wrap: wrap;
+      button {
+        font-size: 0.79rem;
+        padding: 0.6rem 0.4rem;
+      }
+    }
+    .lex-body {
+      padding-top: 0.7rem;
+    }
+    .lex-back {
+      display: block;
+      margin-bottom: 0.65rem;
+    }
+    .lex-library,
+    .lex-today {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.7rem;
+    }
+    .lex-library.is-open > aside,
+    .lex-library:not(.is-open) > :last-child {
+      display: none;
+    }
+    .lex-hero {
+      min-height: 0;
+    }
+    .lex-counters {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+      padding: 0.4rem;
+      button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 0.74rem;
+        padding: 0.4rem 0.1rem;
+      }
+      strong {
+        font-size: 1.3rem;
+      }
+      small {
+        font-size: 0.65rem;
+      }
+    }
+    .lex-heat {
+      grid-template-columns: repeat(14, 1fr);
+    }
+    .lex-picks {
+      gap: 0.6rem;
+      button {
+        padding: 0.65rem;
+      }
+    }
+    .lex-ratings {
+      gap: 0.2rem;
+      button {
+        font-size: 0.78rem;
+      }
     }
   }
 }

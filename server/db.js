@@ -1,3 +1,4 @@
+import { createVocabulary } from './vocabulary.js';
 import { createKnowledge } from './knowledge.js';
 import { createExercises } from './exercises.js';
 import Database from 'better-sqlite3';
@@ -29,22 +30,6 @@ db.exec(`
     name       TEXT NOT NULL,
     size       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS vocab (
-    word       TEXT PRIMARY KEY,
-    count      INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL,
-    last_at    TEXT NOT NULL
-  );
-
-  -- 나만의 의미 매핑 (1단어 → N개 별칭 + 예문)
-  CREATE TABLE IF NOT EXISTS vocab_aliases (
-    word       TEXT NOT NULL,
-    alias      TEXT NOT NULL,
-    example    TEXT NOT NULL DEFAULT '',
-    created_at TEXT NOT NULL,
-    PRIMARY KEY (word, alias)
   );
 
   CREATE TABLE IF NOT EXISTS annotations (
@@ -87,14 +72,6 @@ db.exec(`
     updated_at TEXT NOT NULL
   );
 `);
-
-// ── 마이그레이션: vocab_aliases.example 추가 ────────────────────────────
-{
-  const cols = db.prepare('PRAGMA table_info(vocab_aliases)').all();
-  if (cols.length > 0 && !cols.some((c) => c.name === 'example')) {
-    db.exec("ALTER TABLE vocab_aliases ADD COLUMN example TEXT NOT NULL DEFAULT ''");
-  }
-}
 
 // PDF image annotations
 {
@@ -156,53 +133,6 @@ export const archives = {
   },
 };
 
-/** 찾아본 단어장 — 단어별 조회 횟수/시각 기록 (기기 간 공유) */
-export const vocab = {
-  list() {
-    return db.prepare('SELECT word, count, created_at, last_at FROM vocab ORDER BY last_at DESC, word ASC').all();
-  },
-  record(word) {
-    const now = new Date().toISOString();
-    const existing = db.prepare('SELECT word FROM vocab WHERE word = ?').get(word);
-    if (existing) {
-      db.prepare('UPDATE vocab SET count = count + 1, last_at = ? WHERE word = ?').run(now, word);
-    } else {
-      db.prepare('INSERT INTO vocab (word, count, created_at, last_at) VALUES (?, 1, ?, ?)').run(word, now, now);
-    }
-  },
-  remove(word) {
-    db.prepare('DELETE FROM vocab WHERE word = ?').run(word);
-    db.prepare('DELETE FROM vocab_aliases WHERE word = ?').run(word);
-  },
-  removeAll() {
-    db.prepare('DELETE FROM vocab').run();
-    db.prepare('DELETE FROM vocab_aliases').run();
-  },
-};
-/** 나만의 의미 매핑 — 단어별 별칭 1:N (예: concise → shorten, compressed) */
-export const vocabAliases = {
-  listAll() {
-    return db.prepare('SELECT word, alias, example, created_at FROM vocab_aliases ORDER BY created_at ASC').all();
-  },
-  listFor(word) {
-    return db.prepare(
-      'SELECT word, alias, example, created_at FROM vocab_aliases WHERE word = ? ORDER BY created_at ASC, alias ASC'
-    ).all(word);
-  },
-  add(word, alias, example = '') {
-    const now = new Date().toISOString();
-    // 같은 뜻을 다시 추가하면 예문만 갱신 (upsert)
-    db.prepare(`
-      INSERT INTO vocab_aliases (word, alias, example, created_at) VALUES (?, ?, ?, ?)
-      ON CONFLICT(word, alias) DO UPDATE SET example = excluded.example
-    `).run(word, alias, example, now);
-    return db.prepare('SELECT word, alias, example, created_at FROM vocab_aliases WHERE word = ? AND alias = ?')
-      .get(word, alias) || null;
-  },
-  remove(word, alias) {
-    db.prepare('DELETE FROM vocab_aliases WHERE word = ? AND alias = ?').run(word, alias);
-  },
-};
 /** 👣 PDF 페이지 위치 — 교육용 따라가기 (기기 간 동기화) */
 export const pdfPosition = {
   get(filePath) {
@@ -403,3 +333,4 @@ export const practice = {
 
 export const problems = createExercises(db);
 export const knowledge = createKnowledge(db);
+export const vocabulary = createVocabulary(db);

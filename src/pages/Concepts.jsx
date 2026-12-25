@@ -15,10 +15,10 @@ import Forms from '../concepts/Forms.jsx';
 export default function Concepts() {
   const nav = useNavigate();
   const { state } = useLocation();
-  const [tab, setTab] = useState(state?.document ? 'Library' : 'Today');
+  const [tab, setTab] = useState(state?.focus ? 'Explore' : state?.document ? 'Library' : 'Today');
   const [filter, setFilter] = useState({ doc: state?.document || '', archiveId: state?.archiveId });
   const [activeEdge, setActiveEdge] = useState('');
-  const [focus, setFocus] = useState('');
+  const [focus, setFocus] = useState(state?.focus || '');
   const [form, setForm] = useState(
     state?.capture
       ? { type: 'concept', item: state.capture }

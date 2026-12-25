@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { isCandidate } from './WordLookup.jsx';
+import { isCandidate } from '../lib/dictionary.js';
+import { capture } from '../vocab/capture.js';
 import { setRangeSelectState } from '../lib/rangeSelectState.js';
 import { IS_TOUCH_PRIMARY } from '../lib/device.js';
 import { useFullscreenPortal } from '../lib/fullscreenPortal.js';
@@ -185,7 +186,7 @@ export default function RangeSelect() {
           return;
         }
         window.dispatchEvent(
-          new CustomEvent('wordlookup:open', { detail: { text: selection.text, rect: selection.rect } }),
+          new CustomEvent('wordlookup:open', { detail: { text: selection.text, rect: selection.rect, source: selection.source } }),
         );
       } else {
         // ref는 선택이 살아있던 시점에 finishWithRange에서 미리 계산해 보관.
@@ -238,6 +239,7 @@ export default function RangeSelect() {
       setTapFlash(null);
       startRangeRef.current = null;
       setSelection({
+        source: isCandidate(text) ? capture(range, page, ref, text) : null,
         text,
         pageNumber: Number(page?.dataset.page) || undefined,
         rects,
