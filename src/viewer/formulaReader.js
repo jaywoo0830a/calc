@@ -1,3 +1,13 @@
+import { chemicalSpeech } from './chemicalSpeech.js';
+
+async function spokenText(math) {
+  const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
+  const chemistry = tex && chemicalSpeech(tex);
+  if (chemistry) return chemistry;
+  const { englishMath } = await import('./englishMath.js');
+  return englishMath(math);
+}
+
 // Return a cleanup function immediately, even while the speech rules load.
 export function readFormula(math, finish) {
   let cancelled = false;
@@ -5,9 +15,7 @@ export function readFormula(math, finish) {
 
   async function speak() {
     try {
-      const { englishMath } = await import('./englishMath.js');
-      if (cancelled) return;
-      const text = await englishMath(math);
+      const text = await spokenText(math);
       if (cancelled) return;
       if (!text) return finish(false);
       utterance = new SpeechSynthesisUtterance(text);
