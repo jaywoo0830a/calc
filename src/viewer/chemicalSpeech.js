@@ -1,3 +1,5 @@
+import katex from 'katex';
+
 // Exact, case-sensitive spellings for common classroom formulas. Do not
 // reorder atoms or infer a particular isomer from elemental counts.
 const names = {
@@ -84,7 +86,7 @@ const elements = {
 
 function normalize(tex) {
   return tex
-    .replace(/\\(?:ce|mathrm|text|textrm)\s*(?=\{)/g, '')
+    .replace(/\\(?:mathrm|text|textrm)\s*(?=\{)/g, '')
     .replace(/\\(?:rightleftharpoons|leftrightarrow)\b|<=>|<->|↔/g, '⇌')
     .replace(/\\(?:longrightarrow|rightarrow|to)\b|->|⟶/g, '→')
     .replace(/\\cdot\b|[⋅*]/g, '·')
@@ -97,40 +99,85 @@ function normalize(tex) {
     .replace(/\^([+-])/g, '$1');
 }
 
-// Never turn an unknown formula into a guessed name. Outside explicit
-// chemistry, only spell out carbon-hydrogen formulas with atom counts.
-function spell(formula, explicit) {
+// Spell an unlisted chemical formula rather than guessing an isomer.
+function spell(formula) {
   const symbols = formula.match(/[A-Z][a-z]?/g);
   if (!symbols?.every((symbol) => Object.hasOwn(elements, symbol))) return null;
-  if (!explicit && !/^C\d*H\d/.test(formula)) return null;
   if (!/^(?:(?:[A-Z][a-z]?|\))\d*|\()+(?:(?:\^\d+)?[+-])?$/.test(formula)) return null;
   const words = { '(': 'open parenthesis', ')': 'close parenthesis', '+': 'plus', '-': 'minus', '^': 'charge' };
   return formula.match(/\d+|./g).map((part) => words[part] ?? part.toUpperCase()).join(' ');
 }
 
-function species(term, explicit) {
+function species(term) {
   const [, count, formula, phase] = term.match(/^(\d*)(.+?)(?:\((aq|g|l|s)\))?$/) ?? [];
   if (!formula) return null;
   let name = Object.hasOwn(names, formula) ? names[formula] : null;
-  if (explicit && Object.hasOwn(elements, formula)) name = elements[formula];
+  if (Object.hasOwn(elements, formula)) name = elements[formula];
   // mhchem also accepts monatomic charges without a caret, e.g. Fe3+.
-  if (!name && explicit && /^[A-Z][a-z]?\d[+-]$/.test(formula)) {
+  if (!name && /^[A-Z][a-z]?\d[+-]$/.test(formula)) {
     name = names[formula.replace(/\d/, '^$&')];
   }
-  if (!name) name = spell(formula, explicit);
+  if (!name) name = spell(formula);
   if (!name) return null;
   if (phase === 'aq' && Object.hasOwn(aqueousAcids, formula)) name = aqueousAcids[formula];
   else if (phase) name = { aq: 'aqueous', g: 'gaseous', l: 'liquid', s: 'solid' }[phase] + ' ' + name;
   return count ? count + ' ' + name : name;
 }
 
-// Return null for ordinary math so ClearSpeak still handles the full expression.
-export function chemicalSpeech(tex) {
-  const explicit = /\\ce\s*\{/.test(tex);
-  const normalized = normalize(tex);
-  // A trailing + belongs to an ion. A + introducing the next species separates terms.
-  const parts = normalized.split(/(→|⇌|\+(?=[A-Z0-9(])(?!\((?:aq|s|l|g)\)))/);
-  const operators = { '→': 'yields', '⇌': 'is in equilibrium with', '+': 'plus' };
-  const words = parts.map((part, i) => i % 2 ? operators[part] : species(part, explicit));
+const operators = { '→': 'yields', '⇌': 'is in equilibrium with', '+': 'plus' };
+
+// Called only with the argument of an explicit mhchem command.
+function readChemicalBody(body) {
+  const parts = normalize(body).split(/(→|⇌|\+(?=[A-Z0-9(])(?!\((?:aq|s|l|g)\)))/);
+  const words = parts.map((part, i) => i % 2 ? operators[part] : species(part));
   return words.every(Boolean) ? words.join(' ') : null;
+}
+
+// Only complete, explicitly marked terms can bypass the math engine.
+// Match their braces before normalizing anything, including whitespace.
+export function chemicalSpeech(tex) {
+  if (!tex.trimStart().startsWith('\\ce')) return null;
+  const parts = tex.trim().split(/\s*(\+|→|⇌|\\(?:rightarrow|longrightarrow|to|rightleftharpoons|leftrightarrow))\s*(?=\\ce\s*\{)/);
+  const words = [];
+  for (const [i, part] of parts.entries()) {
+    if (i % 2) {
+      words.push(operators[normalize(part)]);
+      continue;
+    }
+    const match = /^\\ce\s*\{((?:[^{}\\]|\\.|\{[^{}]*\})*)\}$/.exec(part);
+    const name = match && readChemicalBody(match[1]);
+    if (!name) return null;
+    words.push(name);
+  }
+  return words.join(' ');
+}
+
+// In mixed math, let KaTeX delimit each argument. Replace only that macro
+// in a speech-only rendering, preserving fractions, powers and variables.
+export function mixedMathMarkup(tex, displayMode) {
+  if (!/\\ce\s*\{/.test(tex)) return null;
+  let replaced = false;
+  try {
+    const markup = katex.renderToString(tex, {
+      displayMode,
+      output: 'mathml',
+      strict: false,
+      macros: {
+        '\\ce'(context) {
+          if (context.future().text !== '{') throw new Error('Expected a braced formula');
+          const body = context.consumeArgs(1)[0].reverse().map((token) => token.text).join('');
+          const name = readChemicalBody(body);
+          if (!name) throw new Error('Unsupported chemical notation');
+          replaced = true;
+          return '\\mathord{\\text{' + name + '}}';
+        },
+      },
+    });
+    // ClearSpeak treats plain mtext as a sentence boundary ("positive"
+    // instead of "plus"). Give each named substance one identifier.
+    return replaced ? markup.replace(/<mi><mtext>([^<]*)<\/mtext><\/mi>/g, '<mi>$1</mi>') : null;
+  } catch {
+    // Keep the original MathML when the speech-only conversion fails.
+    return null;
+  }
 }

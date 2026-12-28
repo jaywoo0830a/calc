@@ -1,9 +1,16 @@
-import { chemicalSpeech } from './chemicalSpeech.js';
+import { chemicalSpeech, mixedMathMarkup } from './chemicalSpeech.js';
 
 async function spokenText(math) {
   const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent;
-  const chemistry = tex && chemicalSpeech(tex);
-  if (chemistry) return chemistry;
+  if (tex?.includes('\\ce')) {
+    const chemistry = chemicalSpeech(tex);
+    if (chemistry) return chemistry;
+    const markup = mixedMathMarkup(tex, math.getAttribute('display') === 'block');
+    if (markup) {
+      const doc = new DOMParser().parseFromString(markup, 'application/xml');
+      math = doc.querySelector('math') ?? math;
+    }
+  }
   const { englishMath } = await import('./englishMath.js');
   return englishMath(math);
 }
