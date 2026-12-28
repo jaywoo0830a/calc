@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createFormulaReader } from './formulaReader.js';
 import FormulaDialog from './FormulaDialog.jsx';
 
 function updateEdges(view) {
@@ -16,6 +17,8 @@ function observeFormulas(root) {
     const ink = view?.querySelector('.md-math__ink');
     const button = box.querySelector('.md-math__open');
     if (!ink || !button) continue;
+    const speaker = box.querySelector('.md-math__speak');
+    if (speaker) speaker.hidden = !window.speechSynthesis || !window.SpeechSynthesisUtterance;
     let parent = box.parentElement;
     while (parent !== root && getComputedStyle(parent).display === 'inline') parent = parent.parentElement;
     items.push({
@@ -23,6 +26,7 @@ function observeFormulas(root) {
       view,
       ink,
       button,
+      speaker,
       parent,
       scale: 100,
       display: box.classList.contains('md-math--display'),
@@ -32,9 +36,10 @@ function observeFormulas(root) {
 
   function fit() {
     const enlarged = Number(getComputedStyle(root).getPropertyValue('--md-font-scale')) > 1;
-    const sizes = items.map(({ box, ink, parent, scale }) => {
+    const sizes = items.map(({ box, ink, parent, speaker, scale }) => {
       const style = getComputedStyle(parent);
-      const width = parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const reserved = speaker && !speaker.hidden ? speaker.offsetWidth + 4 : 0;
+      const width = parent.clientWidth - reserved - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const natural = ink.getBoundingClientRect().width / (scale / 100);
       const ratio = (width - 2) / natural;
       const long = natural > width + 0.5;
@@ -82,9 +87,22 @@ export default function MarkdownContent({ html, onClick }) {
   // Preserve the observed nodes, their scroll offsets and active text selections.
   const markup = useMemo(() => ({ __html: html }), [html]);
   const [source, setSource] = useState(null);
-  useLayoutEffect(() => observeFormulas(ref.current), [html]);
+  const reader = useMemo(() => createFormulaReader(), []);
+  useLayoutEffect(() => {
+    const disconnect = observeFormulas(ref.current);
+    return () => {
+      disconnect?.();
+      reader.stop();
+    };
+  }, [html, reader]);
 
   function handleClick(event) {
+    const speaker = event.target.closest('.md-math__speak');
+    if (speaker) {
+      event.preventDefault();
+      reader.toggle(speaker);
+      return;
+    }
     const button = event.target.closest('.md-math__open');
     if (!button) return onClick(event);
     event.preventDefault();

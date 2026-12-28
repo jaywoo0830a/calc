@@ -92,8 +92,9 @@ test('reader distinguishes inline and display equations without adding control t
   assert.match(html, /class="md-math md-math--display"/);
   assert.equal((html.match(/class="md-math__window"/g) || []).length, 2);
   assert.match(html, /<code>\$skip\$<\/code>/);
+  assert.equal((html.match(/class="md-math__speak"/g) || []).length, 2);
   for (const button of html.match(/<button[^>]*>.*?<\/button>/g)) {
-    assert.match(button, /aria-label="Enlarge formula"/);
+    assert.match(button, /aria-label="(?:Enlarge formula|Read formula in English)"/);
     assert.equal(button.replace(/<[^>]+>/g, ''), '');
   }
 });
