@@ -153,13 +153,12 @@
     &[align="right"] { text-align: right; }
     &[align="left"] { text-align: left; }
 
-    // A single atomic item keeps the speaker with the formula. Horizontal
-    // overflow belongs to the table, even for display math.
+    // Only the table scrolls, never a second scrollbar inside a cell.
     .md-math {
-      display: inline-flex;
-      align-items: center;
-      vertical-align: middle;
-      width: max-content;
+      display: inline-block;
+      margin: 0;
+      max-width: none;
+      overflow: visible;
     }
   }
 
@@ -209,18 +208,38 @@
 }
 
 .md-math {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: $c-ink-faint transparent;
+  vertical-align: middle;
   font-size: 1.05em;
   letter-spacing: normal;
   overflow-wrap: normal;
   word-break: normal;
-  text-wrap: nowrap;
-  gap: $sp-1;
+  white-space: nowrap;
+  border-radius: $radius-md;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid $c-accent;
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    &:hover { background: $c-accent-light; }
+  }
+  &[aria-expanded="true"] { background: $c-accent-light; }
+  &[data-playing] { background: $c-accent-soft; }
   &--display {
+    display: block;
+    margin: $sp-4 auto;
     font-size: 1.1em;
   }
   &__ink {
     display: inline-block;
     width: max-content;
+    padding: 0.1em 0.16em;
     letter-spacing: normal;
     white-space: nowrap;
     .katex {
@@ -236,75 +255,49 @@
       right: -3em;
     }
   }
-  &--line {
-    display: flex;
+}
+
+.formula-actions {
+  position: fixed;
+  z-index: $z-fullscreen + 1;
+  display: flex;
+  max-width: calc(100vw - 1rem);
+  padding: $sp-1;
+  background: $c-page;
+  border: 1px solid $c-rule;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-lg;
+  color: $c-accent;
+  font-size: 0.875rem;
+  font-weight: $fw-semibold;
+  button {
+    display: inline-flex;
     align-items: center;
-    max-width: 100%;
-    margin: $sp-4 0;
-    .md-math__window {
-      flex: 1;
-      min-width: 0;
-      padding-block: 0.3em;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scrollbar-width: thin;
-      scrollbar-color: $c-ink-faint transparent;
-      .md-math__ink {
-        display: block;
-        margin-inline: auto;
-      }
-      &.has-left {
-        --start: transparent;
-      }
-      &.has-right {
-        --end: transparent;
-      }
-      &.has-left,
-      &.has-right {
-        mask-image: linear-gradient(
-          to right,
-          var(--start, black),
-          black 1.1rem,
-          black calc(100% - 1.1rem),
-          var(--end, black)
-        );
-      }
-    }
-  }
-  &__speak:not([hidden]) {
-    display: inline-grid;
-    place-items: center;
-    vertical-align: middle;
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: $c-accent;
-    cursor: pointer;
-    rect { display: none; }
-    &:hover, &:focus-visible { background: $c-rule; }
-    &[data-playing] {
-      color: $c-paper;
+    justify-content: center;
+    gap: $sp-1;
+    min-height: 2.5rem;
+    padding-inline: $sp-2;
+    border-radius: $radius-lg;
+    white-space: nowrap;
+    &:hover, &:focus-visible { background: $c-accent-light; }
+    &[aria-pressed="true"] {
       background: $c-accent;
-      path { display: none; }
-      rect { display: block; }
+      color: $c-page;
     }
-    @media print { display: none; }
   }
-  &__open:not([hidden]) {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 1px solid $c-rule;
-    color: $c-accent;
-    border-radius: $radius-md;
-    background: $c-paper;
-    cursor: zoom-in;
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
+  @media (max-width: 21rem) {
+    button { flex-direction: column; font-size: $fs-step--1; }
+  }
+  @media print { display: none; }
 }
 
 .formula-dialog {

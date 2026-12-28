@@ -14,9 +14,9 @@ test('TeX bars and literal code are preserved in aligned GFM headers and cells',
     '| $\\left|y\\right|$ | $a$ and $b$ | A \\| B |',
   ].join('\n'));
   assert.deepEqual(equations(html), ['|x|', '\\|v\\|', 'P(A | B)', '\\left|y\\right|', 'a', 'b']);
-  assert.equal((html.match(/class="md-math__speak"/g) || []).length, 6);
+  assert.equal((html.match(/aria-haspopup="dialog"/g) || []).length, 6);
   assert.equal((html.match(/<td /g) || []).length, 6);
-  assert.match(html, /<td align="center"><span class="md-math md-math--display">/);
+  assert.match(html, /<td align="center"><span class="md-math md-math--display" role="button"/);
   assert.match(html, /<td align="right"><code>\$a\|b\$<\/code><\/td>/);
   assert.match(html, /<td align="right">A \| B<\/td>/);
   assert.ok(!html.includes('\0'));
@@ -59,7 +59,7 @@ test('display equations next to a table stay outside it and inside table rows st
   assert.match(after, /<p>After\.<\/p>/);
 });
 
-test('code fences, image alt text and literal dollar signs do not create speech controls', () => {
+test('code fences, image alt text and literal dollar signs do not create formula actions', () => {
   const html = renderMarkdown([
     '```text', '$$', '| x | $notMath$ |', '```', '',
     '| Label | Value |', '| --- | --- |',
@@ -72,7 +72,7 @@ test('code fences, image alt text and literal dollar signs do not create speech 
   assert.match(html, /alt="cost \$5\$"/);
   assert.match(html, /%%MATH0%%/);
   assert.match(html, /\$\$unfinished/);
-  assert.equal((html.match(/class="md-math__speak"/g) || []).length, 1);
+  assert.equal((html.match(/aria-haspopup="dialog"/g) || []).length, 1);
 });
 
 test('math continuation lines are kept together and regular lists still parse', () => {

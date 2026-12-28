@@ -18,6 +18,10 @@ export default function FormulaDialog({ source, dismiss }) {
     copy.style.fontSize = getComputedStyle(source).fontSize;
     paper.replaceChildren(copy);
     modal.showModal();
+    // A short formula should look larger immediately. Keep wide ones pannable.
+    const { width, height } = copy.getBoundingClientRect();
+    const initial = Math.min(2, (view.clientWidth - 34) / width, (view.clientHeight - 34) / height);
+    if (initial > 1) setZoom(initial);
     const measure = () => {
       const width =
         (copy.getBoundingClientRect().width * parseFloat(getComputedStyle(source).fontSize)) /

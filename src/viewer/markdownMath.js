@@ -94,17 +94,6 @@ class MathTokenizer extends Tokenizer {
   }
 }
 
-// Keep the controls text-free so saved selection offsets stay valid.
-const speaker = `<button type="button" class="md-math__speak" aria-label="Read formula in English" title="Read formula in English" hidden><svg
-  aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
-  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path
-  d="M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><rect
-  x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg></button>`;
-const enlarge = `<button type="button" class="md-math__open" aria-label="Enlarge formula" title="Enlarge formula" hidden><svg
-  aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
-  stroke="currentColor" stroke-width="1.8"><path
-  d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>`;
-
 function renderMath({ text, display, raw }) {
   try {
     const formula = katex.renderToString(text, {
@@ -114,8 +103,7 @@ function renderMath({ text, display, raw }) {
       strict: false,
     });
     const classes = display ? 'md-math md-math--display' : 'md-math';
-    const controls = formula.includes('class="katex-mathml"') ? speaker + enlarge : enlarge;
-    return `<span class="${classes}"><span class="md-math__window"><span class="md-math__ink">${formula}</span></span>${controls}</span>`;
+    return `<span class="${classes}" role="button" tabindex="0" aria-haspopup="dialog" title="Formula actions"><span class="md-math__ink">${formula}</span></span>`;
   } catch {
     return raw.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }

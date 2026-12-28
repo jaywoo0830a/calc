@@ -88,15 +88,10 @@ test('reader distinguishes inline and display equations without adding control t
   const archive = await parseArchive(await file.generateAsync({ type: 'nodebuffer' }), 'math.zip', () => true);
   t.after(() => releaseImages(archive.blobs));
   const { html } = await readDocument(archive, 'math.md');
-  assert.match(html, /Before <span class="md-math">/);
+  assert.match(html, /Before <span class="md-math" role="button"/);
   assert.match(html, /class="md-math md-math--display"/);
-  assert.equal((html.match(/class="md-math__window"/g) || []).length, 2);
   assert.match(html, /<code>\$skip\$<\/code>/);
-  assert.equal((html.match(/class="md-math__speak"/g) || []).length, 2);
-  const buttons = html.match(/<button[^>]*>[\s\S]*?<\/button>/g);
-  assert.equal(buttons.length, 4);
-  for (const button of buttons) {
-    assert.match(button, /aria-label="(?:Enlarge formula|Read formula in English)"/);
-    assert.equal(button.replace(/<[^>]+>/g, ''), '');
-  }
+  assert.equal((html.match(/role="button" tabindex="0" aria-haspopup="dialog"/g) || []).length, 2);
+  assert.equal((html.match(/class="md-math__ink"/g) || []).length, 2);
+  assert.doesNotMatch(html, /<button|Listen|Expand|Copy LaTeX/);
 });
