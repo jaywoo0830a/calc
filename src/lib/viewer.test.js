@@ -93,7 +93,9 @@ test('reader distinguishes inline and display equations without adding control t
   assert.equal((html.match(/class="md-math__window"/g) || []).length, 2);
   assert.match(html, /<code>\$skip\$<\/code>/);
   assert.equal((html.match(/class="md-math__speak"/g) || []).length, 2);
-  for (const button of html.match(/<button[^>]*>.*?<\/button>/g)) {
+  const buttons = html.match(/<button[^>]*>[\s\S]*?<\/button>/g);
+  assert.equal(buttons.length, 4);
+  for (const button of buttons) {
     assert.match(button, /aria-label="(?:Enlarge formula|Read formula in English)"/);
     assert.equal(button.replace(/<[^>]+>/g, ''), '');
   }

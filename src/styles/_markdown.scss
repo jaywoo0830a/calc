@@ -146,7 +146,21 @@
     padding: $sp-2 $sp-3;
     border: $border-thin solid $c-rule;
     text-align: start;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+    &[align="center"] { text-align: center; }
+    &[align="right"] { text-align: right; }
+    &[align="left"] { text-align: left; }
+
+    // A single atomic item keeps the speaker with the formula. Horizontal
+    // overflow belongs to the table, even for display math.
+    .md-math {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      width: max-content;
+    }
   }
 
   th {
@@ -200,6 +214,7 @@
   overflow-wrap: normal;
   word-break: normal;
   text-wrap: nowrap;
+  gap: $sp-1;
   &--display {
     font-size: 1.1em;
   }
@@ -221,13 +236,11 @@
       right: -3em;
     }
   }
-  &--display,
   &--line {
     display: flex;
     align-items: center;
     max-width: 100%;
     margin: $sp-4 0;
-    gap: $sp-1;
     .md-math__window {
       flex: 1;
       min-width: 0;

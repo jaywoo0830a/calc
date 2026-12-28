@@ -18,9 +18,11 @@ function observeFormulas(root) {
     const button = box.querySelector('.md-math__open');
     if (!ink || !button) continue;
     const speaker = box.querySelector('.md-math__speak');
-    if (speaker) speaker.hidden = !window.speechSynthesis || !window.SpeechSynthesisUtterance;
-    let parent = box.parentElement;
-    while (parent !== root && getComputedStyle(parent).display === 'inline') parent = parent.parentElement;
+    // A cell sizes itself from its contents, including the controls. Measuring
+    // against it makes the enlarge button appear and disappear on every refit.
+    const table = box.closest('table');
+    let parent = table || box.parentElement;
+    while (!table && parent !== root && getComputedStyle(parent).display === 'inline') parent = parent.parentElement;
     items.push({
       box,
       view,
@@ -28,23 +30,34 @@ function observeFormulas(root) {
       button,
       speaker,
       parent,
+      table,
       scale: 100,
       display: box.classList.contains('md-math--display'),
     });
   }
   if (!items.length) return;
+  const canSpeak = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  for (const { speaker } of items) {
+    if (speaker) speaker.hidden = !canSpeak;
+  }
 
   function fit() {
     const enlarged = Number(getComputedStyle(root).getPropertyValue('--md-font-scale')) > 1;
-    const sizes = items.map(({ box, ink, parent, speaker, scale }) => {
-      const style = getComputedStyle(parent);
-      const reserved = speaker && !speaker.hidden ? speaker.offsetWidth + 4 : 0;
-      const width = parent.clientWidth - reserved - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const widths = new Map();
+    const sizes = items.map(({ box, ink, parent, speaker, scale, table }) => {
+      if (!widths.has(parent)) {
+        const style = getComputedStyle(parent);
+        widths.set(parent, parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      }
+      const style = getComputedStyle(box);
+      const reserved = speaker && !speaker.hidden ? speaker.offsetWidth + parseFloat(style.columnGap) : 0;
+      const width = widths.get(parent) - reserved;
       const natural = ink.getBoundingClientRect().width / (scale / 100);
-      const ratio = (width - 2) / natural;
       const long = natural > width + 0.5;
-      const shrink =
-        long && !enlarged && ratio >= 1 / 1.2 && ratio * parseFloat(getComputedStyle(box).fontSize) >= 15;
+      // One scrollbar for the whole table. Keep every cell at natural scale.
+      if (table) return { long, scale: 100 };
+      const ratio = (width - 2) / natural;
+      const shrink = long && !enlarged && ratio >= 1 / 1.2 && ratio * parseFloat(style.fontSize) >= 15;
       // Keep the previous scale when only sub-pixel font rounding changed.
       const desired = shrink ? ratio * 100 : 100;
       return {
@@ -52,19 +65,20 @@ function observeFormulas(root) {
         scale: shrink && scale < 100 && Math.abs(scale - desired) < 0.3 ? scale : Math.floor(desired * 10) / 10,
       };
     });
-    items.forEach(({ box, ink, button, view, display }, i) => {
+    items.forEach(({ box, ink, button, view, display, table }, i) => {
       const { long, scale } = sizes[i];
-      const scroll = long && scale === 100;
+      const showButton = long && scale === 100;
+      if (button.hidden === showButton) button.hidden = !showButton;
+      if (table) return;
       box.classList.toggle('md-math--line', display || long);
       if (items[i].scale !== scale) {
         items[i].scale = scale;
         ink.style.fontSize = scale + '%';
       }
-      button.hidden = !scroll;
-      if (scroll) view.tabIndex = 0;
+      if (showButton) view.tabIndex = 0;
       else view.removeAttribute('tabindex');
     });
-    for (const { view } of items) updateEdges(view);
+    for (const { view, table } of items) if (!table) updateEdges(view);
   }
   fit();
   let frame;
